@@ -179,6 +179,7 @@ struct LogAIUseSheet: View {
         usageStore.recordMessage(siteId: siteId)
         activityStore.logAllowed(siteId: siteId, reason: reason, hypothesis: trimmedHypothesis)
         xpStore.award(5, reason: "Explained your thinking before asking AI")
+        Analytics.track(.aiUseLogged, ["site": siteId])
         dismiss()
     }
 

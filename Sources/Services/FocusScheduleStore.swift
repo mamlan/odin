@@ -10,9 +10,15 @@ final class FocusScheduleStore: ObservableObject {
     @Published var schedule: FocusSchedule {
         didSet {
             persist()
-            if !isApplyingRemoteChange { markCloudChanged() }
+            if !isApplyingRemoteChange {
+                scheduleUpdatedAt = Date()
+                defaults.set(scheduleUpdatedAt, forKey: Self.updatedAtKey)
+                markCloudChanged()
+            }
         }
     }
+    // When the person last changed the schedule — last-writer-wins when syncing between devices.
+    private var scheduleUpdatedAt: Date
 
     weak var cloudSync: CloudSyncService?
     // Guards against re-staging a change just applied FROM CloudKit as a new local edit.
@@ -20,9 +26,11 @@ final class FocusScheduleStore: ObservableObject {
 
     private let defaults: UserDefaults
     private static let key = "rethink.focusSchedule"
+    private static let updatedAtKey = "rethink.focusScheduleUpdatedAt"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        scheduleUpdatedAt = defaults.object(forKey: Self.updatedAtKey) as? Date ?? SyncMerge.neverEdited
         if let data = defaults.data(forKey: Self.key),
            let decoded = try? JSONDecoder().decode(FocusSchedule.self, from: data) {
             schedule = decoded
@@ -55,6 +63,7 @@ extension FocusScheduleStore: CloudSyncable {
         record["startMinute"] = schedule.startMinute
         record["endHour"] = schedule.endHour
         record["endMinute"] = schedule.endMinute
+        record["updatedAt"] = scheduleUpdatedAt
         return record
     }
 
@@ -66,11 +75,24 @@ extension FocusScheduleStore: CloudSyncable {
         let startMinute: Int? = record["startMinute"]
         let endHour: Int? = record["endHour"]
         let endMinute: Int? = record["endMinute"]
+        let remoteUpdatedAt: Date? = record["updatedAt"]
         guard let isEnabled, let activeWeekdays, let startHour, let startMinute, let endHour, let endMinute else { return }
 
+        // Last-writer-wins: keep this device's schedule if it was edited more recently, and send it back.
+        guard SyncMerge.adoptsRemote(localEditedAt: scheduleUpdatedAt, remoteEditedAt: remoteUpdatedAt ?? SyncMerge.neverEdited) else {
+            markCloudChanged()
+            return
+        }
+
+        scheduleUpdatedAt = remoteUpdatedAt ?? SyncMerge.neverEdited
+        defaults.set(scheduleUpdatedAt, forKey: Self.updatedAtKey)
         isApplyingRemoteChange = true
         schedule = FocusSchedule(isEnabled: isEnabled, activeWeekdays: Set(activeWeekdays), startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute)
         isApplyingRemoteChange = false
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        [(Self.cloudRecordID, Self.cloudRecordType)]
     }
 
     func applyCloudDeletion(_ recordID: CKRecord.ID) {

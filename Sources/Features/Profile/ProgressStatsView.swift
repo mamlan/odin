@@ -73,10 +73,15 @@ struct ProgressStatsView: View {
                 ("Hours w/o AI", "\(usageStore.hoursWithoutAI)"),
             ])
             StatGridCard(title: "Impact", stats: [
-                ("Water saved", String(format: "%.1fL", usageStore.totalLitersSaved)),
+                ("Water saved", ImpactFormatter.water(liters: usageStore.totalLitersSaved)),
                 ("XP earned (30d)", "\(xpStore.xpEarned(forLastDays: 30))"),
                 ("Tasks (all time)", "\(activityStore.allTimeManualWorkCount())"),
             ])
+            Text(ImpactFormatter.waterFootnote)
+                .font(.system(size: 11))
+                .foregroundStyle(AppTheme.textTertiary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 4)
         }
     }
 

@@ -52,9 +52,15 @@ private struct LogicGameSolveView: View {
     @State private var answerText = ""
     @State private var outcome: Outcome?
     @State private var showHint = false
+    @State private var wrongAttempts = 0
+    @State private var showAnswer = false
     @FocusState private var fieldFocused: Bool
 
     private enum Outcome { case correct, incorrect }
+
+    // Practice has no streak at stake, so the answer is offered after fewer misses than in the
+    // Daily Challenge.
+    private static let wrongAttemptsBeforeReveal = 2
 
     var body: some View {
         ScrollView {
@@ -77,7 +83,7 @@ private struct LogicGameSolveView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
 
-                if outcome == .incorrect {
+                if outcome == .incorrect && !showAnswer {
                     Text("Not quite — try again.")
                         .font(.appCaption)
                         .foregroundStyle(AppTheme.accentRed)
@@ -87,7 +93,7 @@ private struct LogicGameSolveView: View {
                         .foregroundStyle(AppTheme.accentGreen)
                 }
 
-                PrimaryButton(title: "Check answer", isEnabled: !answerText.trimmingCharacters(in: .whitespaces).isEmpty) {
+                PrimaryButton(title: "Check answer", isEnabled: !answerText.trimmingCharacters(in: .whitespaces).isEmpty && !showAnswer && outcome != .correct) {
                     checkAnswer()
                 }
 
@@ -105,6 +111,32 @@ private struct LogicGameSolveView: View {
                     }
                     .buttonStyle(.plain)
                 }
+
+                if showAnswer {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Answer")
+                            .font(.statLabel)
+                            .foregroundStyle(AppTheme.textSecondary)
+                        Text(puzzle.answer)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(AppTheme.accentGreen)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(AppTheme.surfaceGreenTinted)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                } else if wrongAttempts >= Self.wrongAttemptsBeforeReveal && outcome != .correct {
+                    Button {
+                        fieldFocused = false
+                        withAnimation(.easeInOut(duration: 0.2)) { showAnswer = true }
+                    } label: {
+                        Text("Still stuck? Show the answer")
+                            .font(.appCaption)
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .underline()
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding(16)
         }
@@ -114,13 +146,14 @@ private struct LogicGameSolveView: View {
     }
 
     private func checkAnswer() {
-        let normalizedInput = answerText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        let normalizedExpected = puzzle.answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        let expectedWords = normalizedExpected.split(separator: " ")
-        let isCorrect = normalizedInput == normalizedExpected
-            || (expectedWords.count > 1 && normalizedInput.contains(normalizedExpected))
+        guard !showAnswer else { return }
+        let isCorrect = PuzzleAnswerMatcher.isCorrect(answerText, for: puzzle)
         outcome = isCorrect ? .correct : .incorrect
-        if isCorrect { fieldFocused = false }
+        if isCorrect {
+            fieldFocused = false
+        } else {
+            wrongAttempts += 1
+        }
     }
 }
 

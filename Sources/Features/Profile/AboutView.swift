@@ -3,11 +3,7 @@ import SwiftUI
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private var versionString: String {
-        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-        return "Version \(shortVersion) (\(build))"
-    }
+    private var versionString: String { "Version \(AppConfig.versionString)" }
 
     var body: some View {
         ScrollView {
@@ -36,6 +32,13 @@ struct AboutView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .cardStyle()
+
+                if AppConfig.privacyPolicyURL != nil || AppConfig.termsURL != nil {
+                    VStack(spacing: 10) {
+                        if let url = AppConfig.privacyPolicyURL { linkRow("Privacy Policy", url: url) }
+                        if let url = AppConfig.termsURL { linkRow("Terms of Use", url: url) }
+                    }
+                }
             }
             .padding(16)
         }
@@ -43,6 +46,24 @@ struct AboutView: View {
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
+    }
+}
+
+private extension AboutView {
+    func linkRow(_ title: String, url: URL) -> some View {
+        Link(destination: url) {
+            HStack {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.textPrimary)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 12))
+                    .foregroundStyle(AppTheme.textTertiary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
     }
 }
 

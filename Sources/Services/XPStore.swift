@@ -9,12 +9,16 @@ final class XPStore: ObservableObject {
     // lastAward stays local-only (ephemeral toast flag, per the approved plan).
     weak var cloudSync: CloudSyncService?
     // Lifetime total — drives level/title, NEVER decreases. Spending (e.g. a streak freeze)
-    // must not lower your rank, so it only touches spendableXP below.
+    // must not lower your rank, so it only touches spentXP below.
     @Published private(set) var totalXP: Int
     // Current balance — increases with every award() alongside totalXP, decreases with spend().
     // Same underlying currency as totalXP, just tracked separately so "how much you've earned"
     // and "how much you have to spend" don't collapse into one number that can go backwards.
-    @Published private(set) var spendableXP: Int
+    // Total XP ever spent. The spendable balance is derived (totalXP - spentXP) rather than stored,
+    // so the two stored numbers only ever grow — which is what lets two devices' XP be merged
+    // without either one being able to lower the other's (see SyncMerge.xp).
+    @Published private(set) var spentXP: Int
+    var spendableXP: Int { max(0, totalXP - spentXP) }
     // Bounded ledger for windowed queries (xpEarned(forLastDays:)) — earn events only, spending
     // doesn't appear here since this measures effort, not current balance.
     @Published private(set) var recentAwards: [XPAward]
@@ -24,15 +28,27 @@ final class XPStore: ObservableObject {
     private let defaults: UserDefaults
     private let calendar: Calendar
     private static let totalKey = "rethink.xp.total"
-    private static let spendableKey = "rethink.xp.spendable"
+    private static let spentKey = "rethink.xp.spent"
+    // Pre-sync builds stored the balance itself; read once to derive spentXP, then never again.
+    private static let legacySpendableKey = "rethink.xp.spendable"
     private static let awardsKey = "rethink.xp.recentAwards"
     private static let retentionDays = 60
 
     init(defaults: UserDefaults = .standard, calendar: Calendar = .current) {
         self.defaults = defaults
         self.calendar = calendar
-        totalXP = defaults.integer(forKey: Self.totalKey)
-        spendableXP = defaults.integer(forKey: Self.spendableKey)
+        let storedTotal = defaults.integer(forKey: Self.totalKey)
+        totalXP = storedTotal
+        let storedSpent: Int
+        if defaults.object(forKey: Self.spentKey) != nil {
+            storedSpent = defaults.integer(forKey: Self.spentKey)
+        } else if defaults.object(forKey: Self.legacySpendableKey) != nil {
+            storedSpent = max(0, storedTotal - defaults.integer(forKey: Self.legacySpendableKey))
+            defaults.set(storedSpent, forKey: Self.spentKey)
+        } else {
+            storedSpent = 0
+        }
+        spentXP = storedSpent
 
         if let data = defaults.data(forKey: Self.awardsKey),
            let decoded = try? JSONDecoder().decode([XPAward].self, from: data) {
@@ -56,7 +72,6 @@ final class XPStore: ObservableObject {
     func award(_ amount: Int, reason: String) {
         guard amount > 0 else { return }
         totalXP += amount
-        spendableXP += amount
         let entry = XPAward(date: Date(), amount: amount, reason: reason)
         recentAwards.append(entry)
         lastAward = entry
@@ -71,7 +86,7 @@ final class XPStore: ObservableObject {
     @discardableResult
     func spend(_ amount: Int, reason: String) -> Bool {
         guard amount > 0, spendableXP >= amount else { return false }
-        spendableXP -= amount
+        spentXP += amount
         persist()
         markStateChanged()
         return true
@@ -107,7 +122,7 @@ final class XPStore: ObservableObject {
         }
 
         totalXP = total
-        spendableXP = max(0, total - 80)
+        spentXP = min(80, total)
         recentAwards = awards
         lastAward = nil
         persist()
@@ -120,16 +135,17 @@ final class XPStore: ObservableObject {
 
     private func persist() {
         defaults.set(totalXP, forKey: Self.totalKey)
-        defaults.set(spendableXP, forKey: Self.spendableKey)
+        defaults.set(spentXP, forKey: Self.spentKey)
         guard let data = try? JSONEncoder().encode(recentAwards) else { return }
         defaults.set(data, forKey: Self.awardsKey)
     }
 }
 
 // MARK: - CloudKit sync (see Sources/Services/CloudSync/) — two record shapes in one store:
-// XPAward per earn event (list), plus one fixed-ID XPState record for totalXP/spendableXP
-// (scalar). totalXP/spendableXP are authoritative from XPState alone — applying an incoming
-// XPAward never touches them, so the two shapes can't double-count.
+// XPAward per earn event (list), plus one fixed-ID XPState record for totalXP/spentXP (scalar).
+// The totals come from XPState alone — applying an incoming XPAward never touches them, so the two
+// shapes can't double-count. XPState merges per SyncMerge.xp: both numbers only grow, so a stale
+// device can never lower anyone's XP.
 
 extension XPAward {
     static let cloudRecordType: CKRecord.RecordType = "XPAward"
@@ -191,20 +207,33 @@ extension XPStore: CloudSyncable {
         persist()
     }
 
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        recentAwards.map { ($0.cloudRecordID, XPAward.cloudRecordType) }
+            + [(Self.xpStateRecordID, Self.xpStateRecordType)]
+    }
+
     private func makeStateCloudRecord() -> CKRecord {
         let record = CKRecord(recordType: Self.xpStateRecordType, recordID: Self.xpStateRecordID)
         record["totalXP"] = totalXP
-        record["spendableXP"] = spendableXP
+        record["spentXP"] = spentXP
         return record
     }
 
     private func applyStateCloudRecord(_ record: CKRecord) {
-        let totalXP: Int? = record["totalXP"]
-        let spendableXP: Int? = record["spendableXP"]
-        guard let totalXP, let spendableXP else { return }
-        self.totalXP = totalXP
-        self.spendableXP = spendableXP
+        let remoteTotal: Int? = record["totalXP"]
+        let remoteSpent: Int? = record["spentXP"]
+        // A record written by a pre-merge build carries the balance instead of the spent total.
+        let legacySpendable: Int? = record["spendableXP"]
+        guard let remoteTotal else { return }
+        let spent = remoteSpent ?? max(0, remoteTotal - (legacySpendable ?? remoteTotal))
+
+        let remote = SyncMerge.XP(totalXP: remoteTotal, spentXP: spent)
+        let merged = SyncMerge.xp(local: SyncMerge.XP(totalXP: totalXP, spentXP: spentXP), remote: remote)
+        totalXP = merged.totalXP
+        spentXP = merged.spentXP
         defaults.set(totalXP, forKey: Self.totalKey)
-        defaults.set(spendableXP, forKey: Self.spendableKey)
+        defaults.set(spentXP, forKey: Self.spentKey)
+        // This device knew something the server didn't — send the merged result back.
+        if merged != remote { markStateChanged() }
     }
 }

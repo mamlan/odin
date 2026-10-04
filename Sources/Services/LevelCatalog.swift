@@ -1,7 +1,6 @@
 import Foundation
 
-// Cumulative-XP thresholds, same "thresholds array" pattern as BadgeCatalog's streak/liters
-// series — level N is reached once totalXP hits thresholds[N-1]. Early levels come quickly (a
+// Cumulative-XP thresholds — level N is reached once totalXP hits thresholds[N-1]. Early levels come quickly (a
 // single engaged day of quests + puzzle + a log or two clears level 1) so new users see progress
 // fast; later ones take sustained real effort.
 enum LevelCatalog {

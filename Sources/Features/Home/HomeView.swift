@@ -198,6 +198,8 @@ struct HomeView: View {
                 )
             }
 
+            thinkingGoalCard
+
             // effectiveLimit is a 999 sentinel while measuring (limits are off), so "N of 999"
             // would be nonsense — the baseline card below explains that week instead.
             if !usageStore.isMeasuring {
@@ -210,6 +212,50 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
+    }
+
+    // The goal picked in onboarding (editable in Profile -> Account), measured against the same
+    // "independent thinking" minutes shown above: completed focus-session time today.
+    private var thinkingGoalCard: some View {
+        let goal = max(1, profile.dailyThinkingGoalMinutes)
+        let done = independentMinutesToday
+        let reached = done >= goal
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Daily thinking goal")
+                    .font(.statLabel)
+                    .foregroundStyle(AppTheme.textSecondary)
+                Spacer()
+                if reached {
+                    Label("Reached", systemImage: "checkmark.circle.fill")
+                        .font(.statLabel)
+                        .foregroundStyle(AppTheme.accentGreen)
+                } else {
+                    Text("\(done) of \(goal) min")
+                        .font(.statLabel)
+                        .foregroundStyle(AppTheme.textPrimary)
+                }
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule()
+                        .fill(AppTheme.accentGreen)
+                        .frame(width: geometry.size.width * min(1, Double(done) / Double(goal)))
+                }
+            }
+            .frame(height: 6)
+            .animation(.easeOut(duration: 0.4), value: done)
+            Text(reached
+                 ? "You\u{2019}ve hit today\u{2019}s goal. Anything more is a bonus."
+                 : done == 0
+                    ? "A focus session in the Focus tab counts toward it."
+                    : "\(goal - done) more min to reach today\u{2019}s goal.")
+                .font(.system(size: 11))
+                .foregroundStyle(AppTheme.textTertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
     }
 
     private func deltaStatCard(label: String, value: String, deltaPercent: Int?, goodWhenNegative: Bool) -> some View {

@@ -15,4 +15,8 @@ protocol CloudSyncable: AnyObject {
 
     /// Removes the local item matching a remote deletion.
     func applyCloudDeletion(_ recordID: CKRecord.ID)
+
+    /// Everything this store currently holds that should exist in iCloud. Used to upload a device's
+    /// existing data the first time sync runs, and again after the iCloud account changes.
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)]
 }

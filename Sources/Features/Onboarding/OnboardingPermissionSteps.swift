@@ -138,7 +138,7 @@ struct OnboardingNotificationsStep: View {
 
             OnboardingTitle(
                 title: "Want a reminder?",
-                subtitle: "We\u{2019}ll occasionally remind you to pause and think."
+                subtitle: "A gentle nudge to journal in the morning and reflect in the evening. You can change or turn these off anytime."
             )
         }
         .frame(maxWidth: .infinity)

@@ -223,4 +223,8 @@ extension ChallengeStore: CloudSyncable {
         accepted.removeAll { $0.cloudRecordID == recordID }
         persistAccepted()
     }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        accepted.map { ($0.cloudRecordID, AcceptedChallenge.cloudRecordType) }
+    }
 }

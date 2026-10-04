@@ -252,6 +252,7 @@ final class ActivityStore: ObservableObject {
         persist()
         persistAllTimeCounts()
         cloudSync?.markChanged(recordID: event.cloudRecordID, recordType: ActivityEvent.cloudRecordType)
+        cloudSync?.markChanged(recordID: Self.countsRecordID, recordType: Self.countsRecordType)
     }
 
     private func trimOldEvents() {
@@ -274,8 +275,11 @@ final class ActivityStore: ObservableObject {
     }
 }
 
-// MARK: - CloudKit sync (see Sources/Services/CloudSync/) — allTimeCounts/allTimeCategoryCounts
-// stay local-only per the approved plan, recomputed as a cache rather than synced directly.
+// MARK: - CloudKit sync (see Sources/Services/CloudSync/) — two record shapes in one store:
+// ActivityEvent per event (list; only the last 60 days exist), plus one fixed-ID ActivityCounts
+// record holding the lifetime counters. The counters can't be recomputed from events (they outlive
+// the 60-day trim), so they sync on their own — that's what keeps skill levels and "all-time" totals
+// across a reinstall. Counters only ever grow, so they merge per key by maximum (SyncMerge.counts).
 
 extension ActivityEvent {
     static let cloudRecordType: CKRecord.RecordType = "ActivityEvent"
@@ -312,11 +316,50 @@ extension ActivityEvent {
 }
 
 extension ActivityStore: CloudSyncable {
+    static let countsRecordType: CKRecord.RecordType = "ActivityCounts"
+    fileprivate static var countsRecordID: CKRecord.ID {
+        CKRecord.ID(recordName: "ActivityCounts", zoneID: CloudSyncService.zoneID)
+    }
+
     func cloudRecord(for recordID: CKRecord.ID) -> CKRecord? {
-        events.first { $0.cloudRecordID == recordID }?.makeCloudRecord()
+        if recordID == Self.countsRecordID { return makeCountsCloudRecord() }
+        return events.first { $0.cloudRecordID == recordID }?.makeCloudRecord()
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        events.map { ($0.cloudRecordID, ActivityEvent.cloudRecordType) }
+            + [(Self.countsRecordID, Self.countsRecordType)]
+    }
+
+    private func makeCountsCloudRecord() -> CKRecord {
+        let record = CKRecord(recordType: Self.countsRecordType, recordID: Self.countsRecordID)
+        if let data = try? JSONEncoder().encode(allTimeCounts) { record["allTimeCounts"] = data }
+        if let data = try? JSONEncoder().encode(allTimeCategoryCounts) { record["allTimeCategoryCounts"] = data }
+        return record
+    }
+
+    private func applyCountsCloudRecord(_ record: CKRecord) {
+        let kindData: Data? = record["allTimeCounts"]
+        let categoryData: Data? = record["allTimeCategoryCounts"]
+        let remoteKinds = kindData.flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+        let remoteCategories = categoryData.flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+
+        let mergedKinds = SyncMerge.counts(local: allTimeCounts, remote: remoteKinds)
+        let mergedCategories = SyncMerge.counts(local: allTimeCategoryCounts, remote: remoteCategories)
+        allTimeCounts = mergedKinds
+        allTimeCategoryCounts = mergedCategories
+        persistAllTimeCounts()
+        // This device had counts the server didn't — send the merged result back.
+        if mergedKinds != remoteKinds || mergedCategories != remoteCategories {
+            cloudSync?.markChanged(recordID: Self.countsRecordID, recordType: Self.countsRecordType)
+        }
     }
 
     func applyCloudRecord(_ record: CKRecord) {
+        if record.recordID == Self.countsRecordID {
+            applyCountsCloudRecord(record)
+            return
+        }
         guard let incoming = ActivityEvent(cloudRecord: record) else { return }
         if let index = events.firstIndex(where: { $0.id == incoming.id }) {
             events[index] = incoming
@@ -327,6 +370,7 @@ extension ActivityStore: CloudSyncable {
     }
 
     func applyCloudDeletion(_ recordID: CKRecord.ID) {
+        guard recordID != Self.countsRecordID else { return }
         events.removeAll { $0.cloudRecordID == recordID }
         persist()
     }

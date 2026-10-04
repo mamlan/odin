@@ -123,6 +123,11 @@ struct JournalGuidedFlowView: View {
         let combinedBody = sections.joined(separator: "\n\n")
         let title = JournalComposeView.deriveTitle(from: answers.first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? prompt.question)
         journalStore.add(title: title, body: combinedBody, category: .reflections)
+        Analytics.track(.journalEntryCreated, [
+            "category": JournalCategory.reflections.rawValue,
+            "guided": true,
+            "length": Analytics.lengthBucket(forWordCount: combinedBody.split(whereSeparator: \.isWhitespace).count),
+        ])
         onFinish()
     }
 }

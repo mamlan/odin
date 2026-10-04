@@ -82,6 +82,7 @@ final class AssessmentStore: ObservableObject {
         results.append(result)
         persistResults()
         cloudSync?.markChanged(recordID: result.cloudRecordID, recordType: AssessmentResult.cloudRecordType)
+        Analytics.track(.assessmentCompleted, ["tier": tier.rawValue, "composite_decile": Int(result.composite / 10) * 10])
     }
 
     /// Replaces saved results with two plausible snapshots — one ~18 days ago, one today — so
@@ -220,5 +221,9 @@ extension AssessmentStore: CloudSyncable {
     func applyCloudDeletion(_ recordID: CKRecord.ID) {
         results.removeAll { $0.cloudRecordID == recordID }
         persistResults()
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        results.map { ($0.cloudRecordID, AssessmentResult.cloudRecordType) }
     }
 }

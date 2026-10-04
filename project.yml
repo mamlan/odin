@@ -9,6 +9,11 @@ configs:
   Debug: debug
   Release: release
 
+packages:
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    from: 3.89.0
+
 targets:
   RethinkApp:
     type: application
@@ -21,10 +26,18 @@ targets:
           - "ShieldAction/**"
     resources:
       - path: Sources/Resources/Assets.xcassets
+      - path: Sources/Resources/PrivacyInfo.xcprivacy
     info:
       path: Sources/Resources/Info.plist
       properties:
         UILaunchScreen: {}
+        # Filled from Config/Secrets.xcconfig (see Config/Secrets.xcconfig.example); read at runtime
+        # by AppConfig. Empty values disable the corresponding feature.
+        PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
+        PostHogHost: $(POSTHOG_HOST)
+        SupportEmail: $(SUPPORT_EMAIL)
+        PrivacyPolicyURL: $(PRIVACY_POLICY_URL)
+        TermsURL: $(TERMS_URL)
     # Family Controls entitlement — approved by Apple (developer.apple.com/contact/request/
     # family-controls-distribution) and enabled here plus on Monitor/ShieldConfig/ShieldAction.
     #
@@ -47,6 +60,7 @@ targets:
       Debug: Config/Debug.xcconfig
       Release: Config/Release.xcconfig
     dependencies:
+      - package: PostHog
       - target: Monitor
         embed: true
         codeSignOnCopy: true

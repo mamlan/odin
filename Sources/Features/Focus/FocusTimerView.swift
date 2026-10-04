@@ -117,8 +117,8 @@ struct FocusTimerView: View {
             PrimaryButton(title: "Start timer") {
                 focusSessionStore.start(reason: .other, category: selectedCategory, durationMinutes: selectedDuration, kind: .timer)
                 appBlockingService.liftForFocusSession()
-                if let endsAt = focusSessionStore.activeSession?.endsAt {
-                    Task { await FocusNotificationService.scheduleEnd(at: endsAt) }
+                if let session = focusSessionStore.activeSession {
+                    Task { await FocusNotificationService.scheduleEnd(at: session.endsAt, minutes: session.durationMinutes) }
                 }
                 selectedCategory = nil
             }

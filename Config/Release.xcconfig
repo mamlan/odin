@@ -1,1 +1,4 @@
 // Release configuration overrides go here.
+
+// Local-only secrets and per-environment values (gitignored). See Secrets.xcconfig.example.
+#include? "Secrets.xcconfig"

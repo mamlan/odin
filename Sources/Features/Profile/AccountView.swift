@@ -30,6 +30,7 @@ struct AccountView: View {
                 }
                 infoRow(icon: "flame.fill", title: "Current streak", value: "\(usageStore.streak) day\(usageStore.streak == 1 ? "" : "s")")
 
+                #if DEBUG
                 Button {
                     showingDemoDataConfirmation = true
                 } label: {
@@ -57,6 +58,7 @@ struct AccountView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 8)
+                #endif
 
                 Button {
                     showingResetConfirmation = true
@@ -85,8 +87,9 @@ struct AccountView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This clears your streak, history, and badges. Your limit settings stay the same.")
+            Text("This clears your streak, usage history and today\u{2019}s count. Your journal, XP and settings stay as they are.")
         }
+        #if DEBUG
         .confirmationDialog(
             "Load demo data?",
             isPresented: $showingDemoDataConfirmation,
@@ -107,6 +110,7 @@ struct AccountView: View {
         } message: {
             Text("This replaces your current streak, history, and XP with sample data. This can't be undone — use Reset progress afterward to start fresh.")
         }
+        #endif
     }
 
     private var nameRow: some View {

@@ -19,6 +19,7 @@ RethinkApp.xcodeproj/
 SoccerTrainingApp */
 
 # Signing material / secrets — never commit
+Config/Secrets.xcconfig
 *.p12
 *.cer
 *.mobileprovision

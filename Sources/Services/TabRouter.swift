@@ -11,6 +11,8 @@ enum RootTab {
 @MainActor
 final class TabRouter: ObservableObject {
     @Published var selectedTab: RootTab = .home
+    // Set by a tapped reminder; ThinkView opens it and clears it.
+    @Published var pendingThinkDestination: ThinkDestination?
     @Published var dismissToken = UUID()
 
     func returnHome() {

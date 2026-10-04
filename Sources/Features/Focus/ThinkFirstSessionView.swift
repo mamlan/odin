@@ -120,8 +120,8 @@ struct ThinkFirstSessionView: View {
                 guard let selectedReason else { return }
                 focusSessionStore.start(reason: selectedReason, category: selectedCategory, kind: .thinkFirst)
                 appBlockingService.liftForFocusSession()
-                if let endsAt = focusSessionStore.activeSession?.endsAt {
-                    Task { await FocusNotificationService.scheduleEnd(at: endsAt) }
+                if let session = focusSessionStore.activeSession {
+                    Task { await FocusNotificationService.scheduleEnd(at: session.endsAt, minutes: session.durationMinutes) }
                 }
                 self.selectedReason = nil
                 self.selectedCategory = nil

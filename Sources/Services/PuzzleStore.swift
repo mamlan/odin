@@ -39,23 +39,10 @@ final class PuzzleStore: ObservableObject {
         return PuzzleBank.all[index]
     }
 
-    // Exact match after normalizing case/punctuation, with a substring-containment fallback for
-    // multi-word answers ("she took a photo") so small phrasing differences ("She took a photo!")
-    // still pass. Not real fuzzy matching — genuine synonyms ("picture" for "photo") still fail;
-    // flagging as a known limitation rather than building a synonym system for a starter bank.
     @discardableResult
     func submitAnswer(_ text: String) -> Bool {
         guard !solvedToday else { return true }
-
-        let normalizedInput = Self.normalize(text)
-        let normalizedExpected = Self.normalize(todaysPuzzle.answer)
-        let expectedWords = normalizedExpected.split(separator: " ")
-
-        let isCorrect = normalizedInput == normalizedExpected
-            || (expectedWords.count > 1 && normalizedInput.contains(normalizedExpected))
-
-        guard isCorrect else { return false }
-
+        guard PuzzleAnswerMatcher.isCorrect(text, for: todaysPuzzle) else { return false }
         markSolvedToday()
         return true
     }
@@ -79,14 +66,6 @@ final class PuzzleStore: ObservableObject {
         defaults.set(longestStreak, forKey: Self.longestStreakKey)
         cloudSync?.markChanged(recordID: Self.cloudRecordID, recordType: Self.cloudRecordType)
     }
-
-    private static func normalize(_ text: String) -> String {
-        text.lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted.subtracting(CharacterSet(charactersIn: " ")))
-            .joined()
-            .trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-    }
 }
 
 // MARK: - CloudKit sync (see Sources/Services/CloudSync/) — one fixed-ID record, this store's
@@ -107,6 +86,8 @@ extension PuzzleStore: CloudSyncable {
         return record
     }
 
+    // Merged, not overwritten (see SyncMerge.puzzle): a device that hasn't solved lately can't pull
+    // someone's streak back down, and a device that knows more sends it back.
     func applyCloudRecord(_ record: CKRecord) {
         guard record.recordID == Self.cloudRecordID else { return }
         let streak: Int? = record["streak"]
@@ -114,14 +95,23 @@ extension PuzzleStore: CloudSyncable {
         let lastSolvedDay: String? = record["lastSolvedDay"]
         guard let streak, let longestStreak, let lastSolvedDay else { return }
 
-        self.streak = streak
-        self.longestStreak = longestStreak
-        self.lastSolvedDay = lastSolvedDay
-        self.solvedToday = lastSolvedDay == UsageStore.dayKey(for: Date(), calendar: calendar)
+        let remote = SyncMerge.PuzzleProgress(streak: streak, longestStreak: longestStreak, lastSolvedDay: lastSolvedDay)
+        let local = SyncMerge.PuzzleProgress(streak: self.streak, longestStreak: self.longestStreak, lastSolvedDay: self.lastSolvedDay)
+        let merged = SyncMerge.puzzle(local: local, remote: remote)
 
-        defaults.set(lastSolvedDay, forKey: Self.lastSolvedDayKey)
-        defaults.set(streak, forKey: Self.streakKey)
-        defaults.set(longestStreak, forKey: Self.longestStreakKey)
+        self.streak = merged.streak
+        self.longestStreak = merged.longestStreak
+        self.lastSolvedDay = merged.lastSolvedDay
+        self.solvedToday = merged.lastSolvedDay == UsageStore.dayKey(for: Date(), calendar: calendar)
+
+        defaults.set(merged.lastSolvedDay, forKey: Self.lastSolvedDayKey)
+        defaults.set(merged.streak, forKey: Self.streakKey)
+        defaults.set(merged.longestStreak, forKey: Self.longestStreakKey)
+        if merged != remote { cloudSync?.markChanged(recordID: Self.cloudRecordID, recordType: Self.cloudRecordType) }
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        [(Self.cloudRecordID, Self.cloudRecordType)]
     }
 
     func applyCloudDeletion(_ recordID: CKRecord.ID) {

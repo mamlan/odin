@@ -7,6 +7,7 @@ struct ThinkView: View {
     @EnvironmentObject private var puzzleStore: PuzzleStore
     @EnvironmentObject private var journalStore: JournalStore
     @EnvironmentObject private var focusSessionStore: FocusSessionStore
+    @EnvironmentObject private var router: TabRouter
 
     @State private var showingJournal = false
     @State private var showingDailyChallenge = false
@@ -37,6 +38,18 @@ struct ThinkView: View {
             .navigationDestination(isPresented: $showingReading) { ReadingListView() }
             .navigationDestination(isPresented: $showingLogicGames) { LogicGamesView() }
             .navigationDestination(isPresented: $showingThoughtExperiments) { ThoughtExperimentsView() }
+            .onAppear { openPendingDestination() }
+            .onChange(of: router.pendingThinkDestination) { _, _ in openPendingDestination() }
+        }
+    }
+
+    // A tapped reminder lands here (see NotificationRouter); open what it asked for, once.
+    private func openPendingDestination() {
+        guard let destination = router.pendingThinkDestination else { return }
+        router.pendingThinkDestination = nil
+        switch destination {
+        case .journal: showingJournal = true
+        case .dailyChallenge: showingDailyChallenge = true
         }
     }
 
@@ -378,4 +391,5 @@ struct ThinkView: View {
         .environmentObject(FocusSessionStore())
         .environmentObject(UsageStore())
         .environmentObject(ActivityStore())
+        .environmentObject(TabRouter())
 }

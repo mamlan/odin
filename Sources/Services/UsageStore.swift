@@ -10,7 +10,13 @@ final class UsageStore: ObservableObject {
     struct Settings: Codable {
         var dailyMessageLimit: Int = 10
         var dailyOverrideLimit: Int = 2
-        var litersPerMessage: Double = 0.34
+        // An estimate, not a measurement — there's no way to observe a model's real water use from
+        // a phone. ~5 mL per message sits between the ~0.3 mL providers report for on-site cooling
+        // and the 10-50 mL researchers get when counting the water behind the electricity too. The
+        // original 0.34 here was 1000x too high (it read like the 0.34 Wh energy figure as liters).
+        var litersPerMessage: Double = Settings.estimatedLitersPerMessage
+        nonisolated static let estimatedLitersPerMessage = 0.005
+        nonisolated static let legacyLitersPerMessage = 0.34
         // Placeholder until onboarding establishes a real per-user baseline from the first
         // week of unrestricted usage (see product discussion). Water-saved math is meaningless
         // without this — it's the number everything else is measured against.
@@ -40,7 +46,10 @@ final class UsageStore: ObservableObject {
     @Published var settings: Settings {
         didSet {
             persistSettings()
-            if !isApplyingRemoteChange { markUsageStateChanged() }
+            if !isApplyingRemoteChange {
+                touchConfig()
+                markUsageStateChanged()
+            }
         }
     }
 
@@ -52,6 +61,10 @@ final class UsageStore: ObservableObject {
     private var isApplyingRemoteChange = false
 
     private var lastEvaluatedDay: String
+    // Bumped by "Reset progress" so a reset beats other devices' larger, older numbers when synced.
+    private var progressEpoch: Int
+    // When the user last changed limits/onboarding/measurement settings — drives last-writer-wins.
+    private var configUpdatedAt: Date
     private let defaults: UserDefaults
     private let calendar: Calendar
 
@@ -69,6 +82,9 @@ final class UsageStore: ObservableObject {
     private static let measurementDays = 7
     private static let streakFreezesKey = "rethink.streakFreezes"
     private static let justUsedFreezeKey = "rethink.justUsedFreeze"
+    private static let waterEstimateMigrationKey = "rethink.migrations.waterEstimate.v1"
+    private static let progressEpochKey = "rethink.progressEpoch"
+    private static let configUpdatedAtKey = "rethink.configUpdatedAt"
     static let streakFreezeCost = 100
     static let maxStreakFreezes = 2
 
@@ -89,6 +105,8 @@ final class UsageStore: ObservableObject {
         longestStreak = defaults.integer(forKey: Self.longestStreakKey)
         totalLitersSaved = defaults.double(forKey: Self.totalLitersSavedKey)
         lastEvaluatedDay = defaults.string(forKey: Self.lastEvaluatedDayKey) ?? ""
+        progressEpoch = defaults.integer(forKey: Self.progressEpochKey)
+        configUpdatedAt = defaults.object(forKey: Self.configUpdatedAtKey) as? Date ?? SyncMerge.neverEdited
 
         if let data = defaults.data(forKey: Self.historyKey),
            let decoded = try? JSONDecoder().decode([String: DayRecord].self, from: data) {
@@ -111,7 +129,21 @@ final class UsageStore: ObservableObject {
         streakFreezes = defaults.integer(forKey: Self.streakFreezesKey)
         justUsedFreeze = defaults.bool(forKey: Self.justUsedFreezeKey)
 
+        migrateWaterEstimateIfNeeded()
         rolloverIfNeeded(today: today)
+    }
+
+    // One-time: devices that saved the old 0.34 L/message rate (and a running total built on it)
+    // get both rescaled to the corrected estimate so "water saved" doesn't silently stay 68x too big.
+    private func migrateWaterEstimateIfNeeded() {
+        let key = Self.waterEstimateMigrationKey
+        guard !defaults.bool(forKey: key) else { return }
+        if settings.litersPerMessage == Settings.legacyLitersPerMessage {
+            totalLitersSaved *= Settings.estimatedLitersPerMessage / Settings.legacyLitersPerMessage
+            defaults.set(totalLitersSaved, forKey: Self.totalLitersSavedKey)
+            settings.litersPerMessage = Settings.estimatedLitersPerMessage
+        }
+        defaults.set(true, forKey: key)
     }
 
     /// Adds a purchased freeze, capped at maxStreakFreezes. The caller (SettingsView) is
@@ -173,6 +205,7 @@ final class UsageStore: ObservableObject {
     private func finishOnboarding() {
         hasCompletedOnboarding = true
         defaults.set(true, forKey: Self.onboardingKey)
+        touchConfig()
         markUsageStateChanged()
     }
 
@@ -193,6 +226,7 @@ final class UsageStore: ObservableObject {
         measurementEndDay = nil
         defaults.removeObject(forKey: Self.measurementStartKey)
         defaults.removeObject(forKey: Self.measurementEndKey)
+        touchConfig()
         markUsageStateChanged()
     }
 
@@ -459,7 +493,7 @@ final class UsageStore: ObservableObject {
 
         streak = 6
         longestStreak = 14
-        totalLitersSaved = 41.6
+        totalLitersSaved = 0.45
         lastEvaluatedDay = Self.dayKey(for: calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date(), calendar: calendar)
         streakFreezes = 1
         justUsedFreeze = false
@@ -480,6 +514,8 @@ final class UsageStore: ObservableObject {
     /// screen's "reset progress" action and for development use.
     func resetAllProgress() {
         let clearedDays = Array(history.keys)
+        progressEpoch += 1
+        defaults.set(progressEpoch, forKey: Self.progressEpochKey)
         usage = .empty(day: Self.dayKey(for: Date(), calendar: calendar))
         streak = 0
         longestStreak = 0
@@ -560,6 +596,11 @@ final class UsageStore: ObservableObject {
         return Self.dayKey(for: twoDaysLater, calendar: calendar) == candidateKey
     }
 
+    private func touchConfig() {
+        configUpdatedAt = Date()
+        defaults.set(configUpdatedAt, forKey: Self.configUpdatedAtKey)
+    }
+
     private func markUsageStateChanged() {
         cloudSync?.markChanged(recordID: Self.usageStateRecordID, recordType: Self.usageStateRecordType)
     }
@@ -625,6 +666,11 @@ extension UsageStore: CloudSyncable {
         persistHistory()
     }
 
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        history.keys.map { (DayRecord.cloudRecordID(day: $0), DayRecord.cloudRecordType) }
+            + [(Self.usageStateRecordID, Self.usageStateRecordType)]
+    }
+
     func applyCloudDeletion(_ recordID: CKRecord.ID) {
         guard recordID != Self.usageStateRecordID else { return }
         history.removeValue(forKey: recordID.recordName)
@@ -645,13 +691,17 @@ extension UsageStore: CloudSyncable {
         if let measurementStartDay { record["measurementStartDay"] = measurementStartDay }
         if let measurementEndDay { record["measurementEndDay"] = measurementEndDay }
         record["lastEvaluatedDay"] = lastEvaluatedDay
+        record["progressEpoch"] = progressEpoch
+        record["configUpdatedAt"] = configUpdatedAt
         return record
     }
 
+    // Two kinds of state, merged differently (see SyncMerge): progress (streak, totals, freezes) merges
+    // so a stale device can't lower it and a reset can't be undone; settings (limits, onboarding,
+    // measurement window) are last-writer-wins by the time they were edited.
     private func applyStateCloudRecord(_ record: CKRecord) {
         let dailyMessageLimit: Int? = record["dailyMessageLimit"]
         let dailyOverrideLimit: Int? = record["dailyOverrideLimit"]
-        let litersPerMessage: Double? = record["litersPerMessage"]
         let baselineDailyMessages: Int? = record["baselineDailyMessages"]
         let streak: Int? = record["streak"]
         let longestStreak: Int? = record["longestStreak"]
@@ -661,44 +711,77 @@ extension UsageStore: CloudSyncable {
         let measurementStartDay: String? = record["measurementStartDay"]
         let measurementEndDay: String? = record["measurementEndDay"]
         let lastEvaluatedDay: String? = record["lastEvaluatedDay"]
+        let remoteEpoch: Int? = record["progressEpoch"]
+        let remoteConfigAt: Date? = record["configUpdatedAt"]
         guard
-            let dailyMessageLimit, let dailyOverrideLimit, let litersPerMessage, let baselineDailyMessages,
+            let dailyMessageLimit, let dailyOverrideLimit, let baselineDailyMessages,
             let streak, let longestStreak, let totalLitersSaved, let streakFreezes, let hasCompletedOnboarding
         else { return }
 
-        isApplyingRemoteChange = true
-        settings = Settings(
-            dailyMessageLimit: dailyMessageLimit,
-            dailyOverrideLimit: dailyOverrideLimit,
-            litersPerMessage: litersPerMessage,
-            baselineDailyMessages: baselineDailyMessages
+        // Progress
+        let remoteProgress = SyncMerge.UsageProgress(
+            epoch: remoteEpoch ?? 0,
+            streak: streak,
+            longestStreak: longestStreak,
+            totalLitersSaved: totalLitersSaved,
+            streakFreezes: streakFreezes,
+            lastEvaluatedDay: lastEvaluatedDay ?? ""
         )
-        isApplyingRemoteChange = false
+        let localProgress = SyncMerge.UsageProgress(
+            epoch: progressEpoch,
+            streak: self.streak,
+            longestStreak: self.longestStreak,
+            totalLitersSaved: self.totalLitersSaved,
+            streakFreezes: self.streakFreezes,
+            lastEvaluatedDay: self.lastEvaluatedDay
+        )
+        let merged = SyncMerge.usage(local: localProgress, remote: remoteProgress)
+        self.streak = merged.streak
+        self.longestStreak = merged.longestStreak
+        self.totalLitersSaved = merged.totalLitersSaved
+        self.streakFreezes = merged.streakFreezes
+        self.lastEvaluatedDay = merged.lastEvaluatedDay
+        progressEpoch = merged.epoch
+        defaults.set(merged.streak, forKey: Self.streakKey)
+        defaults.set(merged.longestStreak, forKey: Self.longestStreakKey)
+        defaults.set(merged.totalLitersSaved, forKey: Self.totalLitersSavedKey)
+        defaults.set(merged.streakFreezes, forKey: Self.streakFreezesKey)
+        defaults.set(merged.lastEvaluatedDay, forKey: Self.lastEvaluatedDayKey)
+        defaults.set(merged.epoch, forKey: Self.progressEpochKey)
 
-        self.streak = streak
-        self.longestStreak = longestStreak
-        self.totalLitersSaved = totalLitersSaved
-        self.streakFreezes = streakFreezes
-        self.hasCompletedOnboarding = hasCompletedOnboarding
-        self.measurementStartDay = measurementStartDay
-        self.measurementEndDay = measurementEndDay
-        self.lastEvaluatedDay = lastEvaluatedDay ?? self.lastEvaluatedDay
+        // Settings
+        let adoptRemoteConfig = SyncMerge.adoptsRemote(localEditedAt: configUpdatedAt, remoteEditedAt: remoteConfigAt ?? SyncMerge.neverEdited)
+        if adoptRemoteConfig {
+            isApplyingRemoteChange = true
+            settings = Settings(
+                dailyMessageLimit: dailyMessageLimit,
+                dailyOverrideLimit: dailyOverrideLimit,
+                // Local constant, never taken from a remote record (older builds synced the old rate).
+                litersPerMessage: settings.litersPerMessage,
+                baselineDailyMessages: baselineDailyMessages
+            )
+            isApplyingRemoteChange = false
 
-        defaults.set(streak, forKey: Self.streakKey)
-        defaults.set(longestStreak, forKey: Self.longestStreakKey)
-        defaults.set(totalLitersSaved, forKey: Self.totalLitersSavedKey)
-        defaults.set(streakFreezes, forKey: Self.streakFreezesKey)
-        defaults.set(hasCompletedOnboarding, forKey: Self.onboardingKey)
-        if let measurementStartDay {
-            defaults.set(measurementStartDay, forKey: Self.measurementStartKey)
-        } else {
-            defaults.removeObject(forKey: Self.measurementStartKey)
+            self.hasCompletedOnboarding = hasCompletedOnboarding
+            self.measurementStartDay = measurementStartDay
+            self.measurementEndDay = measurementEndDay
+            configUpdatedAt = remoteConfigAt ?? SyncMerge.neverEdited
+            defaults.set(hasCompletedOnboarding, forKey: Self.onboardingKey)
+            if let measurementStartDay {
+                defaults.set(measurementStartDay, forKey: Self.measurementStartKey)
+            } else {
+                defaults.removeObject(forKey: Self.measurementStartKey)
+            }
+            if let measurementEndDay {
+                defaults.set(measurementEndDay, forKey: Self.measurementEndKey)
+            } else {
+                defaults.removeObject(forKey: Self.measurementEndKey)
+            }
+            defaults.set(configUpdatedAt, forKey: Self.configUpdatedAtKey)
         }
-        if let measurementEndDay {
-            defaults.set(measurementEndDay, forKey: Self.measurementEndKey)
-        } else {
-            defaults.removeObject(forKey: Self.measurementEndKey)
-        }
-        defaults.set(self.lastEvaluatedDay, forKey: Self.lastEvaluatedDayKey)
+
+        // If this device holds something the server didn't (merged progress, or a newer settings
+        // edit), send it back so every device converges.
+        if merged != remoteProgress || !adoptRemoteConfig { markUsageStateChanged() }
     }
 }

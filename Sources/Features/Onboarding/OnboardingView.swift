@@ -28,6 +28,8 @@ private enum OnboardingStep: Int, CaseIterable {
 
     static let progressGroupCount = 5
 
+    var analyticsName: String { String(describing: self) }
+
     var progressGroup: Int {
         switch self {
         case .welcome, .motivation, .aiUsage: return 0
@@ -50,6 +52,7 @@ struct OnboardingView: View {
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var scheduleStore: FocusScheduleStore
     @EnvironmentObject private var router: TabRouter
+    @EnvironmentObject private var reminders: ReminderStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var step: OnboardingStep = .welcome
@@ -85,6 +88,12 @@ struct OnboardingView: View {
         .onChange(of: showingAppPicker) { _, isShowing in
             guard !isShowing, step == .screenTime else { return }
             finishScreenTimeSetup()
+        }
+        .onChange(of: step) { _, newStep in
+            Analytics.track(.onboardingStepViewed, ["step": newStep.analyticsName])
+        }
+        .onAppear {
+            Analytics.track(.onboardingStepViewed, ["step": step.analyticsName])
         }
     }
 
@@ -169,10 +178,12 @@ struct OnboardingView: View {
         switch step {
         case .welcome:
             OnboardingPrimaryButton(title: "Get Started", action: next)
+            #if DEBUG
             Button("Try with demo data", action: loadDemoDataAndFinish)
                 .font(.system(size: 13))
                 .foregroundStyle(AppTheme.textTertiary)
                 .buttonStyle(.plain)
+            #endif
 
         case .focus:
             OnboardingPrimaryButton(title: "Continue", isEnabled: !focusCustomIsInvalid) {
@@ -191,7 +202,8 @@ struct OnboardingView: View {
         case .notifications:
             OnboardingPrimaryButton(title: "Allow Notifications", showsArrow: false) {
                 Task {
-                    await profile.setJournalReminder(true)
+                    let granted = await reminders.enableDefaults()
+                    Analytics.track(.permissionResult, ["permission": "notifications", "granted": granted])
                     next()
                 }
             }
@@ -279,6 +291,7 @@ struct OnboardingView: View {
     }
 
     private func skip() {
+        Analytics.track(.onboardingStepSkipped, ["step": step.analyticsName])
         next()
     }
 
@@ -320,6 +333,7 @@ struct OnboardingView: View {
         Task {
             await appBlockingService.requestAuthorization()
             isRequestingScreenTime = false
+            Analytics.track(.permissionResult, ["permission": "screen_time", "granted": appBlockingService.isAuthorized])
             if appBlockingService.isAuthorized {
                 // Authorization alone shields nothing — the system picker is how the person
                 // chooses which apps; its dismissal (onChange above) continues the flow.
@@ -372,6 +386,13 @@ struct OnboardingView: View {
     // their AI use up front, so limits stay off for 7 days while a real baseline is measured, and
     // completing it is also what dismisses this screen (RootTabView watches hasCompletedOnboarding).
     private func finish() {
+        Analytics.track(.onboardingCompleted, [
+            "motivations": profile.motivations.count,
+            "ai_apps_selected": profile.selectedSiteIds.count,
+            "focus_schedule_set": scheduleStore.schedule.isEnabled,
+            "goal_chosen": goalChosen,
+            "screen_time_ready": appBlockingService.isAuthorized && appBlockingService.hasSelection,
+        ])
         saveFirstThought()
         router.selectedTab = .think
         usageStore.startMeasurementWeek()
@@ -381,6 +402,7 @@ struct OnboardingView: View {
     // Rethink out or taking screenshots without living with it for two weeks first.
     // usageStore.seedDemoData marks onboarding complete on its own, same as completeOnboarding().
     private func loadDemoDataAndFinish() {
+        Analytics.track(.onboardingDemoLoaded)
         DemoDataSeeder.seed(
             usageStore: usageStore,
             activityStore: activityStore,
@@ -409,4 +431,5 @@ struct OnboardingView: View {
         .environmentObject(AppBlockingService())
         .environmentObject(FocusScheduleStore())
         .environmentObject(TabRouter())
+        .environmentObject(ReminderStore())
 }

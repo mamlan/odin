@@ -76,11 +76,13 @@ struct RootTabView: View {
     private func handle(_ outcome: ThinkFirstReflectionView.Outcome?) {
         switch outcome {
         case .continuedToApp(let bestGuess):
+            Analytics.track(.thinkFirstOutcome, ["outcome": "continued_to_app"])
             appBlockingService.grantAccessAfterReflection()
             usageStore.recordMessage(siteId: "other")
             activityStore.logThinkFirstCompleted(bestGuess: bestGuess)
             xpStore.award(5, reason: "Explained your thinking before asking AI")
         case .resolvedWithoutAI(let bestGuess):
+            Analytics.track(.thinkFirstOutcome, ["outcome": "resolved_without_ai"])
             activityStore.logThinkFirstResolvedWithoutAI(bestGuess: bestGuess, category: nil)
             xpStore.award(15, reason: "Solved it without AI")
         case nil:
@@ -106,7 +108,6 @@ struct PendingReflectionSession: Identifiable {
         .environmentObject(XPStore())
         .environmentObject(DailyQuestStore())
         .environmentObject(ReviewStore())
-        .environmentObject(BadgeXPStore())
         .environmentObject(AppBlockingService())
         .environmentObject(AssessmentStore())
         .environmentObject(TabRouter())

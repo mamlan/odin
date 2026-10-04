@@ -24,7 +24,9 @@ final class ShieldActionExtension: ShieldActionDelegate {
         case .primaryButtonPressed:
             BlockingState.recordPendingReflection(target: target)
             completionHandler(.defer)
-        case .secondaryButtonPressed:
+        case .secondaryButtonPressed, .firstSecondarySubmenuItemPressed, .secondSecondarySubmenuItemPressed, .thirdSecondarySubmenuItemPressed:
+            // The shield only draws a primary and a secondary button; submenu items can't occur,
+            // but closing is the safe answer if they ever do.
             completionHandler(.close)
         @unknown default:
             completionHandler(.close)

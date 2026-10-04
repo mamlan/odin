@@ -104,6 +104,11 @@ struct JournalComposeView: View {
         let trimmed = body_.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         journalStore.add(title: Self.deriveTitle(from: trimmed), body: trimmed, category: .notes)
+        Analytics.track(.journalEntryCreated, [
+            "category": JournalCategory.notes.rawValue,
+            "guided": false,
+            "length": Analytics.lengthBucket(forWordCount: trimmed.split(whereSeparator: \.isWhitespace).count),
+        ])
         dismiss()
     }
 

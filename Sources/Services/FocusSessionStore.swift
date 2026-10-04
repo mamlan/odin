@@ -59,6 +59,12 @@ final class FocusSessionStore: ObservableObject {
         persistActiveSession()
         persistHistory()
         cloudSync?.markChanged(recordID: record.cloudRecordID, recordType: FocusSessionRecord.cloudRecordType)
+        Analytics.track(.focusSessionEnded, [
+            "kind": record.kind.rawValue,
+            "planned_minutes": record.plannedMinutes,
+            "actual_minutes": record.actualMinutes,
+            "completed": record.wasFullyCompleted,
+        ])
         return record
     }
 
@@ -216,5 +222,9 @@ extension FocusSessionStore: CloudSyncable {
     func applyCloudDeletion(_ recordID: CKRecord.ID) {
         history.removeAll { $0.cloudRecordID == recordID }
         persistHistory()
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        history.map { ($0.cloudRecordID, FocusSessionRecord.cloudRecordType) }
     }
 }

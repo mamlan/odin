@@ -13,13 +13,6 @@ struct WeeklyReportCard: View {
         return Int(((Double(lastWeek - thisWeek) / Double(lastWeek)) * 100).rounded())
     }
 
-    // Illustrative estimate, not a measured quantity — weighted mostly off the drop in AI usage,
-    // with a small bump for logged manual work. There's no real "learning" metric to compute
-    // this from, same honesty caveat as UsageStore.litersPerMessage being a rough constant.
-    private var estimatedLearningGained: Int {
-        max(0, Int((Double(percentChange) * 0.4) + (Double(manualSolvesThisWeek) * 0.5)))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("This week")
@@ -32,7 +25,6 @@ struct WeeklyReportCard: View {
                 suffix: percentChange >= 0 ? "less than last week" : "more than last week"
             )
             statLine(prefix: "You solved", highlight: "\(manualSolvesThisWeek)", suffix: "problems manually")
-            statLine(prefix: "Estimated learning gained:", highlight: "+\(estimatedLearningGained)%", suffix: "")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()

@@ -119,4 +119,8 @@ extension JournalStore: CloudSyncable {
         entries.removeAll { $0.cloudRecordID == recordID }
         persist()
     }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        entries.map { ($0.cloudRecordID, JournalEntry.cloudRecordType) }
+    }
 }

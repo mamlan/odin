@@ -6,14 +6,14 @@ import UserNotifications
 enum FocusNotificationService {
     private static let identifier = "rethink.focusSessionEnd"
 
-    static func scheduleEnd(at date: Date) async {
+    static func scheduleEnd(at date: Date, minutes: Int) async {
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return }
 
         let content = UNMutableNotificationContent()
         content.title = "Focus session complete"
-        content.body = "Nice work — your 60 minutes are up."
+        content.body = "Nice work \u{2014} your \(minutes) minutes are up."
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, date.timeIntervalSinceNow), repeats: false)

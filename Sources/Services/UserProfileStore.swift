@@ -22,11 +22,11 @@ final class UserProfileStore: ObservableObject {
         var aiUsageStyles: Set<AIUsageStyle> = []
         var focusCategories: Set<ActivityCategory> = []
         var selectedSiteIds: Set<String> = []
-        var journalReminderEnabled = false
         var dailyThinkingGoalMinutes = UserProfileStore.defaultThinkingGoalMinutes
+        var updatedAt = SyncMerge.neverEdited
 
         enum CodingKeys: String, CodingKey {
-            case name, motivations, aiUsageStyles, focusCategories, selectedSiteIds, journalReminderEnabled, dailyThinkingGoalMinutes
+            case name, motivations, aiUsageStyles, focusCategories, selectedSiteIds, dailyThinkingGoalMinutes, updatedAt
         }
 
         init(
@@ -35,16 +35,16 @@ final class UserProfileStore: ObservableObject {
             aiUsageStyles: Set<AIUsageStyle> = [],
             focusCategories: Set<ActivityCategory> = [],
             selectedSiteIds: Set<String> = [],
-            journalReminderEnabled: Bool = false,
-            dailyThinkingGoalMinutes: Int = UserProfileStore.defaultThinkingGoalMinutes
+            dailyThinkingGoalMinutes: Int = UserProfileStore.defaultThinkingGoalMinutes,
+            updatedAt: Date = SyncMerge.neverEdited
         ) {
             self.name = name
             self.motivations = motivations
             self.aiUsageStyles = aiUsageStyles
             self.focusCategories = focusCategories
             self.selectedSiteIds = selectedSiteIds
-            self.journalReminderEnabled = journalReminderEnabled
             self.dailyThinkingGoalMinutes = dailyThinkingGoalMinutes
+            self.updatedAt = updatedAt
         }
 
         init(from decoder: Decoder) throws {
@@ -54,22 +54,24 @@ final class UserProfileStore: ObservableObject {
             aiUsageStyles = Set((try container.decodeIfPresent([String].self, forKey: .aiUsageStyles) ?? []).compactMap(AIUsageStyle.init(rawValue:)))
             focusCategories = Set((try container.decodeIfPresent([String].self, forKey: .focusCategories) ?? []).compactMap(ActivityCategory.init(rawValue:)))
             selectedSiteIds = Set(try container.decodeIfPresent([String].self, forKey: .selectedSiteIds) ?? [])
-            journalReminderEnabled = try container.decodeIfPresent(Bool.self, forKey: .journalReminderEnabled) ?? false
             dailyThinkingGoalMinutes = try container.decodeIfPresent(Int.self, forKey: .dailyThinkingGoalMinutes) ?? UserProfileStore.defaultThinkingGoalMinutes
+            updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? SyncMerge.neverEdited
         }
     }
 
     // Empty means "not set" — HomeView's greeting falls back to no name rather than showing a
     // placeholder like "there".
-    @Published var name: String { didSet { persist(); markChangedIfLocal() } }
-    @Published var motivations: Set<Motivation> { didSet { persist(); markChangedIfLocal() } }
-    @Published var aiUsageStyles: Set<AIUsageStyle> { didSet { persist(); markChangedIfLocal() } }
-    @Published var focusCategories: Set<ActivityCategory> { didSet { persist(); markChangedIfLocal() } }
+    @Published var name: String { didSet { localEdit() } }
+    @Published var motivations: Set<Motivation> { didSet { localEdit() } }
+    @Published var aiUsageStyles: Set<AIUsageStyle> { didSet { localEdit() } }
+    @Published var focusCategories: Set<ActivityCategory> { didSet { localEdit() } }
     // Empty means "no preference" — pickers show every app.
-    @Published var selectedSiteIds: Set<String> { didSet { persist(); markChangedIfLocal() } }
+    @Published var selectedSiteIds: Set<String> { didSet { localEdit() } }
     // Daily target for independent-thinking time, chosen in onboarding and editable in Account.
-    @Published var dailyThinkingGoalMinutes: Int { didSet { persist(); markChangedIfLocal() } }
-    @Published private(set) var journalReminderEnabled: Bool
+    @Published var dailyThinkingGoalMinutes: Int { didSet { localEdit() } }
+
+    // When the person last changed anything here — last-writer-wins when syncing between devices.
+    private var profileUpdatedAt: Date
 
     private let defaults: UserDefaults
     private static let key = "rethink.userProfile"
@@ -84,7 +86,7 @@ final class UserProfileStore: ObservableObject {
         focusCategories = snapshot.focusCategories
         selectedSiteIds = snapshot.selectedSiteIds
         dailyThinkingGoalMinutes = snapshot.dailyThinkingGoalMinutes
-        journalReminderEnabled = snapshot.journalReminderEnabled
+        profileUpdatedAt = snapshot.updatedAt
     }
 
     var primaryMotivation: Motivation? {
@@ -98,15 +100,10 @@ final class UserProfileStore: ObservableObject {
         return all.filter { selectedSiteIds.contains($0) } + all.filter { !selectedSiteIds.contains($0) }
     }
 
-    /// Turns the daily journal reminder on or off. If notification permission is denied the
-    /// setting stays off.
-    func setJournalReminder(_ enabled: Bool) async {
-        if enabled {
-            journalReminderEnabled = await JournalReminderService.enable()
-        } else {
-            JournalReminderService.disable()
-            journalReminderEnabled = false
-        }
+    // Every property's didSet funnels here. Local edits stamp the edit time; changes applied from
+    // iCloud (isApplyingRemoteChange) must not, or they'd look like fresh local edits and bounce back.
+    private func localEdit() {
+        if !isApplyingRemoteChange { profileUpdatedAt = Date() }
         persist()
         markChangedIfLocal()
     }
@@ -123,8 +120,8 @@ final class UserProfileStore: ObservableObject {
             aiUsageStyles: aiUsageStyles,
             focusCategories: focusCategories,
             selectedSiteIds: selectedSiteIds,
-            journalReminderEnabled: journalReminderEnabled,
-            dailyThinkingGoalMinutes: dailyThinkingGoalMinutes
+            dailyThinkingGoalMinutes: dailyThinkingGoalMinutes,
+            updatedAt: profileUpdatedAt
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: Self.key)
@@ -135,7 +132,7 @@ final class UserProfileStore: ObservableObject {
 // scalar-state shape per the approved plan. Set<T> fields round-trip as [String] rawValue arrays
 // since Set/Dictionary aren't CKRecordValueProtocol types directly, but Array<String> is.
 // aiUsageStyles/dailyThinkingGoalMinutes are optional on read so a record written before they
-// existed still applies cleanly.
+// existed still applies cleanly. (Reminder settings are per-device and live in ReminderStore.)
 
 extension UserProfileStore: CloudSyncable {
     static let cloudRecordType: CKRecord.RecordType = "UserProfileState"
@@ -151,8 +148,8 @@ extension UserProfileStore: CloudSyncable {
         record["aiUsageStyles"] = aiUsageStyles.map(\.rawValue)
         record["focusCategories"] = focusCategories.map(\.rawValue)
         record["selectedSiteIds"] = Array(selectedSiteIds)
-        record["journalReminderEnabled"] = journalReminderEnabled
         record["dailyThinkingGoalMinutes"] = dailyThinkingGoalMinutes
+        record["updatedAt"] = profileUpdatedAt
         return record
     }
 
@@ -163,9 +160,15 @@ extension UserProfileStore: CloudSyncable {
         let aiUsageStylesRaw: [String]? = record["aiUsageStyles"]
         let focusCategoriesRaw: [String]? = record["focusCategories"]
         let selectedSiteIds: [String]? = record["selectedSiteIds"]
-        let journalReminderEnabled: Bool? = record["journalReminderEnabled"]
         let dailyThinkingGoalMinutes: Int? = record["dailyThinkingGoalMinutes"]
-        guard let name, let motivationsRaw, let focusCategoriesRaw, let selectedSiteIds, let journalReminderEnabled else { return }
+        let remoteUpdatedAt: Date? = record["updatedAt"]
+        guard let name, let motivationsRaw, let focusCategoriesRaw, let selectedSiteIds else { return }
+
+        // Last-writer-wins: keep this device's copy if it was edited more recently, and send it back.
+        guard SyncMerge.adoptsRemote(localEditedAt: profileUpdatedAt, remoteEditedAt: remoteUpdatedAt ?? SyncMerge.neverEdited) else {
+            cloudSync?.markChanged(recordID: Self.cloudRecordID, recordType: Self.cloudRecordType)
+            return
+        }
 
         isApplyingRemoteChange = true
         self.name = name
@@ -178,10 +181,13 @@ extension UserProfileStore: CloudSyncable {
         if let dailyThinkingGoalMinutes {
             self.dailyThinkingGoalMinutes = dailyThinkingGoalMinutes
         }
+        profileUpdatedAt = remoteUpdatedAt ?? SyncMerge.neverEdited
         isApplyingRemoteChange = false
-
-        self.journalReminderEnabled = journalReminderEnabled
         persist()
+    }
+
+    func allCloudRecordIdentifiers() -> [(id: CKRecord.ID, type: CKRecord.RecordType)] {
+        [(Self.cloudRecordID, Self.cloudRecordType)]
     }
 
     func applyCloudDeletion(_ recordID: CKRecord.ID) {

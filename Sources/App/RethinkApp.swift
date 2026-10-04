@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct RethinkApp: App {
@@ -12,12 +13,18 @@ struct RethinkApp: App {
     @StateObject private var xpStore = XPStore()
     @StateObject private var dailyQuestStore = DailyQuestStore()
     @StateObject private var reviewStore = ReviewStore()
-    @StateObject private var badgeXPStore = BadgeXPStore()
     @StateObject private var appBlockingService = AppBlockingService()
     @StateObject private var assessmentStore = AssessmentStore()
     @StateObject private var tabRouter = TabRouter()
     @StateObject private var focusScheduleStore = FocusScheduleStore()
     @StateObject private var cloudSyncService = CloudSyncService()
+    @StateObject private var reminderStore = ReminderStore()
+
+    init() {
+        Analytics.start()
+        // Before any UI exists, so a tap on a reminder that launches the app isn't missed.
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -32,22 +39,24 @@ struct RethinkApp: App {
                 .environmentObject(xpStore)
                 .environmentObject(dailyQuestStore)
                 .environmentObject(reviewStore)
-                .environmentObject(badgeXPStore)
                 .environmentObject(appBlockingService)
                 .environmentObject(assessmentStore)
                 .environmentObject(tabRouter)
                 .environmentObject(focusScheduleStore)
                 .environmentObject(cloudSyncService)
+                .environmentObject(reminderStore)
                 .preferredColorScheme(.dark)
                 // Full rollout per the approved CloudKit plan — every store registers its
                 // record type(s) before start() so no early sync event arrives before the
                 // adapter exists. Stores with two shapes (a growing list + fixed-ID scalar
                 // state) register once per record type against the same adapter instance.
                 .task {
+                    NotificationRouter.shared.attach(tabRouter)
                     cloudSyncService.register(journalStore, recordType: JournalEntry.cloudRecordType)
                     journalStore.cloudSync = cloudSyncService
 
                     cloudSyncService.register(activityStore, recordType: ActivityEvent.cloudRecordType)
+                    cloudSyncService.register(activityStore, recordType: ActivityStore.countsRecordType)
                     activityStore.cloudSync = cloudSyncService
 
                     cloudSyncService.register(focusSessionStore, recordType: FocusSessionRecord.cloudRecordType)
@@ -76,10 +85,8 @@ struct RethinkApp: App {
                     cloudSyncService.register(puzzleStore, recordType: PuzzleStore.cloudRecordType)
                     puzzleStore.cloudSync = cloudSyncService
 
-                    cloudSyncService.register(badgeXPStore, recordType: BadgeXPStore.cloudRecordType)
-                    badgeXPStore.cloudSync = cloudSyncService
-
                     cloudSyncService.start()
+                    await reminderStore.rescheduleAll()
                 }
         }
     }

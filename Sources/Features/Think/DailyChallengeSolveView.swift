@@ -13,6 +13,7 @@ struct DailyChallengeSolveView: View {
     @State private var showHint = false
     @State private var hasAttempted = false
     @State private var wrongAttempts = 0
+    @State private var hasAttemptedCount = 0
     @State private var showAnswer = false
     @FocusState private var answerFieldFocused: Bool
 
@@ -157,6 +158,7 @@ struct DailyChallengeSolveView: View {
             Button {
                 answerFieldFocused = false
                 withAnimation(.easeInOut(duration: 0.2)) { showAnswer = true }
+                Analytics.track(.dailyChallengeAnswerRevealed, ["wrong_attempts": wrongAttempts])
             } label: {
                 Text("Still stuck? Show the answer")
                     .font(.appCaption)
@@ -193,14 +195,17 @@ struct DailyChallengeSolveView: View {
         // Once the answer has been shown, typing it in must not earn the streak or XP.
         guard !showAnswer else { return }
         hasAttempted = true
+        hasAttemptedCount += 1
         let wasAlreadySolved = puzzleStore.solvedToday
         let wasCorrect = puzzleStore.submitAnswer(answerText)
         showedWrongAnswer = !wasCorrect
         if !wasCorrect { wrongAttempts += 1 }
+        Analytics.track(.dailyChallengeAttempt, ["correct": wasCorrect, "attempt_number": hasAttemptedCount])
         if wasCorrect {
             answerFieldFocused = false
             if !wasAlreadySolved {
                 xpStore.award(10, reason: "Solved the daily puzzle")
+                Analytics.track(.dailyChallengeSolved, ["wrong_attempts_before": wrongAttempts])
             }
         }
     }
