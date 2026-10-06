@@ -17,7 +17,7 @@ struct AboutView: View {
                             .font(.system(size: 30))
                             .foregroundStyle(AppTheme.accentGreen)
                     }
-                    Text("Rethink")
+                    Text("Odin")
                         .font(.screenTitle)
                         .foregroundStyle(AppTheme.textPrimary)
                     Text(versionString)
@@ -26,7 +26,7 @@ struct AboutView: View {
                 }
                 .padding(.top, 12)
 
-                Text("Rethink helps you notice how much of your thinking you're handing off to AI, and gives you tools — focus sessions, daily limits, and a running score — to take more of it back.")
+                Text("Odin helps you notice how much of your thinking you're handing off to AI, and gives you tools — focus sessions, daily limits, and a running score — to take more of it back.")
                     .font(.appBody)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)

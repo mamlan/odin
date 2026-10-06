@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Plain-language description of what Rethink keeps, where, and the one switch that controls what
+// Plain-language description of what Odin keeps, where, and the one switch that controls what
 // leaves the device. The wording matches what the code actually does (see Analytics.swift).
 struct PrivacyView: View {
     @Environment(\.dismiss) private var dismiss
@@ -31,7 +31,7 @@ struct PrivacyView: View {
 
                 infoCard(
                     title: "What we never collect",
-                    body: "Your journal entries, reflections, puzzle answers and anything else you type stay on your device (and in your private iCloud, if you\u{2019}re signed in). They are never sent to us. Rethink also can\u{2019}t see what you do inside other apps."
+                    body: "Your journal entries, reflections, puzzle answers and anything else you type stay on your device (and in your private iCloud, if you\u{2019}re signed in). They are never sent to us. Odin also can\u{2019}t see what you do inside other apps."
                 )
                 infoCard(
                     title: "What we do collect, if sharing is on",

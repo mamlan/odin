@@ -2,13 +2,13 @@ import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
-// Replaces Apple's generic gray "Time Limit Reached" screen with Rethink's own, for every
+// Replaces Apple's generic gray "Time Limit Reached" screen with Odin's own, for every
 // surface the shield can appear on: a shielded app, a shielded app reached via a category, and
 // a shielded website (Safari). All four share one configuration except for the title/subtitle,
 // which now varies by *why* the shield is up (BlockingState.isScheduleShieldActive) — a schedule
 // window and a used-up daily budget are different situations and shouldn't read the same way.
 // Nothing else varies by which specific app/site was opened — ManagedSettingsStore's
-// Application/WebDomain tokens carry no human-readable name Rethink could show anyway (Apple
+// Application/WebDomain tokens carry no human-readable name Odin could show anyway (Apple
 // deliberately doesn't expose one to third-party code, to keep Family Controls privacy-preserving).
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     override func configuration(shielding application: Application) -> ShieldConfiguration {
@@ -38,8 +38,8 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             ),
             subtitle: ShieldConfiguration.Label(
                 text: isSchedule
-                    ? "Rethink is protecting this block of time. Start a focus session, or tap below for a one-time exception."
-                    : "Start a focus session in Rethink, or tap below for a one-time exception.",
+                    ? "Odin is protecting this block of time. Start a focus session, or tap below for a one-time exception."
+                    : "Start a focus session in Odin, or tap below for a one-time exception.",
                 color: UIColor.white.withAlphaComponent(0.65)
             ),
             primaryButtonLabel: ShieldConfiguration.Label(

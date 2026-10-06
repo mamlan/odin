@@ -45,7 +45,7 @@ extension CloudSyncService.Status {
     var explanation: String {
         switch self {
         case .starting:
-            return "Rethink will start syncing in a moment."
+            return "Odin will start syncing in a moment."
         case .syncing:
             return "Sending your latest changes and checking for new ones."
         case .upToDate:
@@ -53,7 +53,7 @@ extension CloudSyncService.Status {
         case .offline:
             return "Nothing is lost. Changes are saved on this device and sync on their own once you\u{2019}re back online."
         case .noAccount:
-            return "Rethink works fully without it \u{2014} everything stays on this device. Sign in to iCloud in Settings to back it up and sync across your devices."
+            return "Odin works fully without it \u{2014} everything stays on this device. Sign in to iCloud in Settings to back it up and sync across your devices."
         case .restricted:
             return "iCloud is turned off for this device (by Screen Time or device management), so everything stays on this device."
         case .quotaExceeded:
@@ -90,7 +90,7 @@ struct SyncStatusView: View {
                     Task { await sync.syncNow() }
                 }
 
-                Text("Sync only ever uses your own private iCloud storage. If it\u{2019}s off, unavailable or full, Rethink keeps working normally and catches up later.")
+                Text("Sync only ever uses your own private iCloud storage. If it\u{2019}s off, unavailable or full, Odin keeps working normally and catches up later.")
                     .font(.system(size: 11))
                     .foregroundStyle(AppTheme.textTertiary)
                     .multilineTextAlignment(.center)

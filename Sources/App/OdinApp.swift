@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 @main
-struct RethinkApp: App {
+struct OdinApp: App {
     @StateObject private var usageStore = UsageStore()
     @StateObject private var activityStore = ActivityStore()
     @StateObject private var focusSessionStore = FocusSessionStore()

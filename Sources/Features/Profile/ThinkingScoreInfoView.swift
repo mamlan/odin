@@ -1,8 +1,8 @@
 import SwiftUI
 
-// Mockup's "Thinking Score — How it's calculated" row. Describes the real formula in
-// Services/ThinkingScore.swift, not a marketing gloss — if that formula changes, this copy needs
-// to move with it.
+// "Thinking Score — How it's calculated". Describes the real formulas in Services/ThinkingScore.swift
+// (the daily score) and Services/ProfileMetrics.swift (the Profile card), not a marketing gloss —
+// if either changes, this copy needs to move with it.
 struct ThinkingScoreInfoView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -13,7 +13,7 @@ struct ThinkingScoreInfoView: View {
                     Image(systemName: "gauge.with.dots.needle.67percent")
                         .font(.system(size: 32))
                         .foregroundStyle(AppTheme.accentGreen)
-                    Text("Your Thinking Score compares two numbers from today: minutes spent thinking independently, and minutes spent using AI.")
+                    Text("Each day\u{2019}s Thinking Score compares two numbers: minutes spent thinking independently, and minutes spent using AI.")
                         .font(.appBody)
                         .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -56,7 +56,25 @@ struct ThinkingScoreInfoView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardStyle()
 
-                Text("It resets each day — yesterday's score doesn't carry over, so a rough day doesn't follow you into the next one.")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("On your Profile")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text("Home shows today\u{2019}s score. Profile shows the average of your daily scores over the last 30 days (days with nothing logged are skipped), and how that compares with the 30 days before.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                    bullet("Reasoning \u{2014} your latest Reasoning Assessment score, and the change since the one before")
+                    bullet("Reflection \u{2014} how often you journal. Writing on every other day scores 100")
+                    bullet("Focus \u{2014} how close your focus time gets to your daily thinking goal")
+                    bullet("AI Dependence \u{2014} the share of your logged time that went to AI. Lower is better")
+                    Text("Reflection and Focus count from your first logged day, so you\u{2019}re never marked down for time before you started.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textTertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardStyle()
+
+                Text("Each day\u{2019}s score starts fresh \u{2014} a rough day doesn\u{2019}t follow you into the next one.")
                     .font(.appCaption)
                     .foregroundStyle(AppTheme.textTertiary)
             }

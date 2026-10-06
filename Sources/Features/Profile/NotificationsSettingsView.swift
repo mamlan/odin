@@ -95,7 +95,7 @@ struct NotificationsSettingsView: View {
 
     private var deniedBanner: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Notifications are off for Rethink")
+            Text("Notifications are off for Odin")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
             Text("Reminders can\u{2019}t be delivered until you allow notifications in iOS Settings.")

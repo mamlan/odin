@@ -1,4 +1,4 @@
-name: RethinkApp
+name: OdinApp
 options:
   bundleIdPrefix: com.mishkatamlan.rethinkapp
   deploymentTarget:
@@ -15,7 +15,7 @@ packages:
     from: 3.89.0
 
 targets:
-  RethinkApp:
+  OdinApp:
     type: application
     platform: iOS
     sources:
@@ -31,6 +31,9 @@ targets:
       path: Sources/Resources/Info.plist
       properties:
         UILaunchScreen: {}
+        # The name under the icon and in Settings. The target is still OdinApp.
+        CFBundleDisplayName: Odin
+        CFBundleName: Odin
         # Filled from Config/Secrets.xcconfig (see Config/Secrets.xcconfig.example); read at runtime
         # by AppConfig. Empty values disable the corresponding feature.
         PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
@@ -47,7 +50,7 @@ targets:
     # below is Apple's conventional naming (iCloud.<bundle-id-root>) — confirm it matches whatever
     # container is actually created, or update this to match.
     entitlements:
-      path: Sources/Resources/RethinkApp.entitlements
+      path: Sources/Resources/OdinApp.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.mishkatamlan.rethinkapp.shared
@@ -79,7 +82,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
 
   # DeviceActivityMonitor app extension — the process iOS launches in the background to apply
-  # the shield once today's time budget is used up, even if RethinkApp itself is never opened.
+  # the shield once today's time budget is used up, even if OdinApp itself is never opened.
   # See Sources/Monitor/MonitorExtension.swift and AppBlockingService's doc comment for the full
   # two-process design.
   Monitor:
@@ -94,7 +97,7 @@ targets:
     info:
       path: Sources/Monitor/Info.plist
       properties:
-        CFBundleDisplayName: Rethink Monitor
+        CFBundleDisplayName: Odin Monitor
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MonitorExtension
@@ -116,7 +119,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: true
 
-  # Replaces Apple's default block screen with Rethink's own — see
+  # Replaces Apple's default block screen with Odin's own — see
   # Sources/ShieldConfig/ShieldConfigurationExtension.swift. One extension target per extension
   # point is required (NSExtension only declares one point identifier per target), which is why
   # this is separate from ShieldAction below even though they're two halves of one feature.
@@ -132,7 +135,7 @@ targets:
     info:
       path: Sources/ShieldConfig/Info.plist
       properties:
-        CFBundleDisplayName: Rethink Shield
+        CFBundleDisplayName: Odin Shield
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.shield-configuration
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
@@ -168,7 +171,7 @@ targets:
     info:
       path: Sources/ShieldAction/Info.plist
       properties:
-        CFBundleDisplayName: Rethink Shield Action
+        CFBundleDisplayName: Odin Shield Action
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.shield-action
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension

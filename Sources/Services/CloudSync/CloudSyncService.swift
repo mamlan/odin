@@ -8,7 +8,7 @@ import Foundation
 //
 //  - Account changes. Sign-in, sign-out and switching accounts all restart the engine from a clean
 //    state and queue everything on this device, so local data is never lost and never needs the
-//    old account's change tokens. (Local data is kept on sign-out — Rethink is local-first.)
+//    old account's change tokens. (Local data is kept on sign-out — Odin is local-first.)
 //  - Conflicts. Updates carry the server's change tag (SystemFieldsCache); a real conflict applies
 //    the server's version through the store's merge rules (SyncMerge) and re-uploads the result.
 //  - First upload. A device's existing data is queued when sync first starts, in capped batches.
@@ -194,7 +194,7 @@ final class CloudSyncService: NSObject, ObservableObject {
     // The engine's change tokens and pending queue belong to one iCloud user. Restart only when the
     // user genuinely differs from the last one this install saw — a new engine reports its own first
     // sign-in at startup, so restarting on every sign-in event would loop forever.
-    //  - Sign-out: do nothing. Local data stays (Rethink is local-first); the engine goes dormant,
+    //  - Sign-out: do nothing. Local data stays (Odin is local-first); the engine goes dormant,
     //    keeps the queued changes, and resumes if the same account returns.
     //  - Sign-in as a different user, or switching accounts: start clean and queue this device's
     //    data for the new account.

@@ -399,7 +399,7 @@ struct OnboardingView: View {
     }
 
     // Skips the rest of onboarding entirely and drops straight into a populated app — for trying
-    // Rethink out or taking screenshots without living with it for two weeks first.
+    // Odin out or taking screenshots without living with it for two weeks first.
     // usageStore.seedDemoData marks onboarding complete on its own, same as completeOnboarding().
     private func loadDemoDataAndFinish() {
         Analytics.track(.onboardingDemoLoaded)

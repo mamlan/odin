@@ -2,7 +2,7 @@ import DeviceActivity
 import FamilyControls
 import ManagedSettings
 
-// The one piece of enforcement that works even if Rethink is never opened that day — iOS
+// The one piece of enforcement that works even if Odin is never opened that day — iOS
 // launches this extension in the background to react to the schedule/event
 // AppBlockingService registers from the main app. Everything else (lifting the shield for a
 // focus session, applying it the moment Settings change) happens directly from the main app

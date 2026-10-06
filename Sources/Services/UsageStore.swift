@@ -309,7 +309,7 @@ final class UsageStore: ObservableObject {
     /// Call this whenever the app becomes active — it's the only hook a local-only store has for
     /// noticing a day boundary passed while the app wasn't running. A background evaluation (via
     /// AppBlockingService's DeviceActivityMonitor extension, once that's wired up) would let the
-    /// streak survive days the user never opens Rethink itself, matching the "passive streak,
+    /// streak survive days the user never opens Odin itself, matching the "passive streak,
     /// not a check-in ritual" intent from the product discussion — not implemented yet.
     func refreshForNewDayIfNeeded() {
         rolloverIfNeeded(today: Self.dayKey(for: Date(), calendar: calendar))

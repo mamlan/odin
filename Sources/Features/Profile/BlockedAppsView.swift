@@ -38,7 +38,7 @@ struct BlockedAppsView: View {
             Text("Screen Time access needed")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
-            Text("Rethink needs your permission to shield the AI apps you pick once you've used your daily budget. This uses Apple's Screen Time framework — Rethink never sees which apps you open, only whether the budget was reached.")
+            Text("Odin needs your permission to shield the AI apps you pick once you've used your daily budget. This uses Apple's Screen Time framework — Odin never sees which apps you open, only whether the budget was reached.")
                 .font(.appBody)
                 .foregroundStyle(AppTheme.textSecondary)
 
@@ -47,7 +47,7 @@ struct BlockedAppsView: View {
             }
 
             if appBlockingService.authorizationStatus == .denied {
-                Text("Access was denied — enable it for Rethink in Settings → Screen Time → Apps.")
+                Text("Access was denied — enable it for Odin in Settings → Screen Time → Apps.")
                     .font(.appCaption)
                     .foregroundStyle(AppTheme.accentRed)
             }

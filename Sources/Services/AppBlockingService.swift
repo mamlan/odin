@@ -7,7 +7,7 @@ import DeviceActivity
 // ManagedSettingsStore: this main-app service (immediate, foreground actions — picking apps,
 // authorizing, lifting/restoring the shield around a focus session) and MonitorExtension (a
 // separate DeviceActivityMonitor process that applies the shield once today's time budget is
-// used up, even if Rethink is never opened). They coordinate through BlockingState, the one
+// used up, even if Odin is never opened). They coordinate through BlockingState, the one
 // piece of state stored in the shared App Group.
 //
 // iOS's Screen Time API has no concept of "messages sent" — DeviceActivityEvent thresholds are
@@ -17,7 +17,7 @@ import DeviceActivity
 // ceiling on how precisely a message-count product concept can ever map onto Apple's time-based
 // blocking primitive.
 //
-// Family Controls entitlement is enabled (see RethinkApp.entitlements) — requestAuthorization()
+// Family Controls entitlement is enabled (see OdinApp.entitlements) — requestAuthorization()
 // now actually prompts for real Screen Time access rather than reporting .notDetermined/.denied
 // unconditionally.
 @MainActor

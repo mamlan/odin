@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-// The three reminders Rethink can send. Each is a repeating local notification the user can switch
+// The three reminders Odin can send. Each is a repeating local notification the user can switch
 // on or off and move to a time that suits them. Kept per-device on purpose (not synced): whether a
 // phone may show notifications is a device-level permission, so a reminder enabled on one device
 // shouldn't silently try to fire on another.
