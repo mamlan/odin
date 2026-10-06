@@ -1,0 +1,63 @@
+{
+  "id": "rd-022",
+  "title": "Governing the Commons",
+  "topic": "economics",
+  "difficulty": 4,
+  "text": "In 1968, the ecologist Garrett Hardin published an essay called \"The Tragedy of the Commons.\" He imagined a pasture open to all herders. Each herder gains the full benefit of adding one more animal, while the cost of overgrazing is shared by everyone. So each has an incentive to add animals until the pasture is ruined. Hardin concluded that shared resources are doomed unless they are privatized or controlled by the state.\n\nThe argument was influential, but political scientist Elinor Ostrom challenged it with evidence. She studied communities around the world that had managed shared forests, fisheries, and irrigation systems for generations without either privatization or central control. Their members, she found, usually followed rules they had made themselves: clear boundaries about who could use the resource, limits on how much could be taken, ways of monitoring one another, and graduated penalties for those who broke the rules.\n\nOstrom shared the 2009 Nobel Prize in economics for this work. Her findings do not show that commons never fail; many do, especially when users cannot communicate or when outsiders can freely enter. They do show that Hardin's pessimistic outcome is not inevitable, and that the real question is not whether a resource is shared, but how.",
+  "source": {
+    "kind": "original",
+    "title": "Governing the Commons",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Shared resources can be managed successfully when their users make and enforce suitable rules.",
+        "Shared pastures are always destroyed unless the government owns them.",
+        "Elinor Ostrom proved that commons never fail in practice.",
+        "Garrett Hardin's essay was ignored by economists for decades."
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage sets out Hardin's pessimism and then Ostrom's evidence that communities can govern shared resources well."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to Hardin's argument, why does each herder add more animals?",
+      "choices": [
+        "The herder fears that other herders will take the pasture away.",
+        "The herder is required by law to increase the herd.",
+        "The herder believes the pasture can never be damaged.",
+        "The herder gets the full benefit while the cost of overgrazing is shared."
+      ],
+      "correctIndex": 3,
+      "explanation": "The first paragraph says each herder gains the full benefit of an extra animal while everyone shares the cost."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement would Ostrom most likely agree with?",
+      "choices": [
+        "A shared resource is safe only if privately owned.",
+        "Whether a shared resource survives depends heavily on the rules its users adopt.",
+        "Communities are unable to monitor one another's behavior.",
+        "Penalties for rule-breakers always make cooperation fail."
+      ],
+      "correctIndex": 1,
+      "explanation": "Her studies found that successful communities followed their own rules about boundaries, limits, monitoring, and penalties."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "What is the purpose of the final paragraph?",
+      "choices": [
+        "To argue that Hardin and Ostrom reached the same conclusion",
+        "To list the prizes awarded to economists each year",
+        "To qualify Ostrom's findings by noting that some commons do fail",
+        "To suggest that outsiders should be kept away from all resources"
+      ],
+      "correctIndex": 2,
+      "explanation": "It says her work does not show that commons never fail, but that failure is not inevitable."
+    }
+  ]
+}

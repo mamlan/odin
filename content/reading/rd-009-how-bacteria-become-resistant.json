@@ -1,0 +1,63 @@
+{
+  "id": "rd-009",
+  "title": "How Bacteria Become Resistant",
+  "topic": "science",
+  "difficulty": 3,
+  "text": "Antibiotic resistance is often described as bacteria \"learning\" to survive drugs, but it is better understood as natural selection happening at high speed. In any large population of bacteria, individuals differ slightly. A few may carry a gene that lets them withstand a particular antibiotic, perhaps by pumping the drug back out of the cell or by breaking it down.\n\nWhen a patient takes the antibiotic, the drug kills the susceptible bacteria first. The rare resistant ones survive and multiply, since the competition around them has vanished. Within days, the infection can consist almost entirely of resistant descendants. Bacteria can even pass resistance genes to unrelated bacteria, so the trait can spread sideways as well as from parent to offspring.\n\nThis is why doctors warn against using antibiotics for illnesses they cannot treat, such as colds and flu, which are caused by viruses. Every unnecessary dose gives bacteria another chance to evolve. Since Alexander Fleming noticed penicillin's effects in 1928, antibiotics have saved countless lives, but their usefulness depends on how carefully they are used.",
+  "source": {
+    "kind": "original",
+    "title": "How Bacteria Become Resistant",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best expresses the main idea of the passage?",
+      "choices": [
+        "Bacteria deliberately change themselves in order to survive each new medicine.",
+        "Antibiotics have become useless against every infection that doctors see.",
+        "Viruses are the main cause of the resistance seen in bacteria today.",
+        "Resistance arises through natural selection, and careless antibiotic use speeds it up."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage explains resistance as natural selection and ends by urging careful use of antibiotics."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, how can resistance spread between unrelated bacteria?",
+      "choices": [
+        "Resistant bacteria can turn susceptible bacteria into viruses.",
+        "Patients carry the resistant bacteria on their skin to others.",
+        "Bacteria can pass resistance genes to one another.",
+        "Antibiotics change the genes of every bacterium they touch."
+      ],
+      "correctIndex": 2,
+      "explanation": "The second paragraph says bacteria can pass resistance genes to unrelated bacteria, so the trait spreads sideways."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why would a doctor refuse to prescribe an antibiotic for the flu?",
+      "choices": [
+        "The flu is caused by a virus, so the drug would not help and could encourage resistance.",
+        "The flu is a disease that antibiotics are known to make worse.",
+        "Patients with the flu are always already resistant to antibiotics.",
+        "Antibiotics only work during the first day of an infection."
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage says colds and flu are caused by viruses and that every unnecessary dose gives bacteria another chance to evolve."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the second paragraph, \"susceptible\" most nearly means",
+      "choices": [
+        "able to pass genes to others",
+        "easily affected by the drug",
+        "found only in healthy patients",
+        "unusually large in size"
+      ],
+      "correctIndex": 1,
+      "explanation": "The drug kills the susceptible bacteria first, leaving the resistant ones."
+    }
+  ]
+}

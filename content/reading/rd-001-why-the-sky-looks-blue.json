@@ -1,0 +1,63 @@
+{
+  "id": "rd-001",
+  "title": "Why the Sky Looks Blue",
+  "topic": "science",
+  "difficulty": 1,
+  "text": "Sunlight looks white, but it is really a mix of every color in the rainbow. When that light enters Earth's atmosphere, it bumps into tiny gas molecules in the air. These molecules scatter the light in all directions, and they do not scatter every color equally. Blue light has a short wavelength, so it is scattered much more than red light, which has a long wavelength.\n\nBecause blue light is bounced around the sky so easily, it reaches your eyes from every direction when you look up. That is why the sky appears blue during the day. You might wonder why the sky is not violet, since violet light is scattered even more than blue. The answer is that the sun gives off less violet light than blue, some of it is absorbed high in the atmosphere, and our eyes are less sensitive to violet.\n\nAt sunset, the sun is low and its light must travel through much more air to reach you. Most of the blue light is scattered away along the way, leaving mostly the reds and oranges to arrive.",
+  "source": {
+    "kind": "original",
+    "title": "Why the Sky Looks Blue",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Violet light is blocked entirely by the upper atmosphere before it reaches the ground.",
+        "Sunsets are red because clouds absorb the blue light that the sun gives off.",
+        "Air scatters short-wavelength light more strongly, which explains the colors of the sky.",
+        "The sun produces only blue light at midday and only red light in the evening."
+      ],
+      "correctIndex": 2,
+      "explanation": "The whole passage explains sky colors through scattering: short wavelengths scatter more, so the sky is blue by day and sunsets are red."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, why does the sky not look violet?",
+      "choices": [
+        "Violet light is scattered less than blue light by gas molecules.",
+        "The sun gives off less violet light, and human eyes respond to it less.",
+        "Violet light is never scattered by the molecules in the air.",
+        "Violet light is absorbed completely before it enters the atmosphere."
+      ],
+      "correctIndex": 1,
+      "explanation": "The second paragraph gives three reasons: less violet from the sun, some absorbed high up, and eyes that are less sensitive to it. Violet is actually scattered more than blue, not less."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement is best supported by the passage?",
+      "choices": [
+        "If Earth had no atmosphere, the daytime sky would not look blue.",
+        "Sunsets would look blue if the sun stayed high in the sky all day.",
+        "Air scatters red light more strongly than it scatters any other color.",
+        "Violet light travels through the air faster than blue light does."
+      ],
+      "correctIndex": 0,
+      "explanation": "The blue color comes from air scattering sunlight, so with no air there would be nothing to scatter it."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the passage, the word \"scatter\" most nearly means",
+      "choices": [
+        "absorb into the air entirely",
+        "make the light much brighter",
+        "slow down as it travels",
+        "send in many different directions"
+      ],
+      "correctIndex": 3,
+      "explanation": "Light that is scattered is bounced off in all directions, which is why blue seems to come from the whole sky."
+    }
+  ]
+}

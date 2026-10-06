@@ -1,0 +1,63 @@
+{
+  "id": "rd-012",
+  "title": "The Tulip Mania Story Revisited",
+  "topic": "history",
+  "difficulty": 3,
+  "text": "The story is often told as a warning. In the 1630s, the people of the Dutch Republic supposedly went mad for tulips, trading their houses and life savings for single bulbs until the market collapsed in 1637 and ruined the nation. It has been retold for nearly two centuries as an example of crowd madness.\n\nSome modern historians think the tale has been exaggerated. They point out that the best-known accounts come from writers who disliked speculation and wished to scold it, not from careful records. Surviving documents suggest that the highest prices were paid for a few rare bulbs, that trading was concentrated among a limited group of wealthy buyers and merchants, and that few traders are known to have been bankrupted. The Dutch economy kept growing afterward.\n\nThis does not mean nothing unusual happened. Prices did soar and then fall sharply. But the example is a reminder that a vivid story can survive long after the evidence for it has been questioned, especially when it teaches a lesson people already want to believe.",
+  "source": {
+    "kind": "original",
+    "title": "The Tulip Mania Story Revisited",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which sentence best summarizes the passage?",
+      "choices": [
+        "Tulip prices in the 1630s never changed in any important way.",
+        "A famous tale of tulip mania may be more dramatic than the surviving evidence supports.",
+        "The Dutch economy collapsed because people spent too much on flowers.",
+        "Historians have proved that the whole story was invented recently."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage presents the popular story, then the historians' doubts, and concludes that the evidence is weaker than the legend."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Why do some historians distrust the best-known accounts?",
+      "choices": [
+        "Most of them were written by tulip merchants trying to sell bulbs.",
+        "They were all published while the market was still rising.",
+        "Many were written by people who disliked speculation and wanted to scold it.",
+        "They contradict the records kept by the Dutch government."
+      ],
+      "correctIndex": 2,
+      "explanation": "The second paragraph says the famous accounts come from writers who disliked speculation, not from careful records."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What does the last paragraph suggest about popular stories?",
+      "choices": [
+        "A story can last because it teaches a lesson people like, even if its facts are shaky.",
+        "Stories that teach a lesson are always based on strong evidence.",
+        "People stop believing a story once historians question it.",
+        "A story becomes true if enough people repeat it."
+      ],
+      "correctIndex": 0,
+      "explanation": "It says a vivid story can survive after its evidence is questioned, especially if it teaches a lesson people want to believe."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the second paragraph, \"exaggerated\" most nearly means",
+      "choices": [
+        "forgotten by almost everyone who heard it",
+        "repeated without any changes at all",
+        "proved wrong by a single document",
+        "described as larger or more extreme than the facts"
+      ],
+      "correctIndex": 3,
+      "explanation": "The historians believe the tale makes events seem bigger and more dramatic than the evidence shows."
+    }
+  ]
+}

@@ -18,15 +18,12 @@ struct FocusView: View {
     // The length the big card starts, remembered between launches.
     @AppStorage("odin.deepWorkMinutes") private var deepWorkMinutes = 25
 
-    @State private var showingThinkFirst = false
     @State private var showingFocusTimer = false
     @State private var showingAIFreePeriods = false
     @State private var showingHistory = false
     @State private var showingLogSheet = false
     @State private var completedSession: FocusSessionRecord?
     @State private var isVisible = false
-
-    private static let durationChoices = [15, 25, 45, 60]
 
     private var runningSession: FocusSession? {
         guard let session = focusSessionStore.activeSession, focusSessionStore.isActive else { return nil }
@@ -50,7 +47,6 @@ struct FocusView: View {
             .toolbar(.hidden, for: .navigationBar)
             // Pushed, not sheeted — matches the back-chevron chrome each of these screens already
             // has, and gives the right slide-in-from-the-right / slide-back-to-the-right transition.
-            .navigationDestination(isPresented: $showingThinkFirst) { ThinkFirstSessionView() }
             .navigationDestination(isPresented: $showingFocusTimer) { FocusTimerView() }
             .navigationDestination(isPresented: $showingAIFreePeriods) { FocusScheduleView() }
             .navigationDestination(isPresented: $showingHistory) { FocusHistoryView() }
@@ -170,13 +166,10 @@ struct FocusView: View {
         .cardStyle(greenTinted: true)
     }
 
-    private var sessionTitle: String {
-        runningSession?.kind == .thinkFirst ? "Think First" : "Deep Work"
-    }
+    private var sessionTitle: String { "Deep Work" }
 
     private var sessionSubtitle: String {
-        guard let session = runningSession else { return "Block distractions and stay focused." }
-        return session.kind == .thinkFirst ? "Think it through \u{2014} no AI yet." : "Your AI apps are blocked. Stay with it."
+        runningSession == nil ? "Block distractions and stay focused." : "Your AI apps are blocked. Stay with it."
     }
 
     @ViewBuilder
@@ -285,7 +278,7 @@ struct FocusView: View {
     // Tap to change how long Deep Work runs; locked while a session is underway.
     private var durationStat: some View {
         Menu {
-            ForEach(Self.durationChoices, id: \.self) { minutes in
+            ForEach(FocusSessionActions.durationChoices, id: \.self) { minutes in
                 Button("\(minutes) min") { deepWorkMinutes = minutes }
             }
         } label: {
@@ -323,11 +316,8 @@ struct FocusView: View {
 
     private var tools: [SettingsRowItem] {
         [
-            SettingsRowItem(icon: "scope", title: "Focus Timer", subtitle: "Start a focused session") {
+            SettingsRowItem(icon: "scope", title: "Focus Timer", subtitle: "Set a length and what you're working on") {
                 showingFocusTimer = true
-            },
-            SettingsRowItem(icon: "brain", title: "Think First", subtitle: "Pause and reflect before using AI") {
-                showingThinkFirst = true
             },
             SettingsRowItem(icon: "calendar", title: "AI-Free Periods", subtitle: aiFreePeriodsSubtitle) {
                 showingAIFreePeriods = true
@@ -392,14 +382,14 @@ struct FocusView: View {
 
     private func recentSessionRow(_ record: FocusSessionRecord) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: record.kind == .thinkFirst ? "brain" : "timer")
+            Image(systemName: "timer")
                 .font(.system(size: 18, weight: .light))
                 .foregroundStyle(AppTheme.accentGreen)
                 .frame(width: 34, height: 34)
                 .overlay(Circle().stroke(AppTheme.accentGreen, lineWidth: 1.5))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(record.kind == .thinkFirst ? "Think First Session" : "Focus Timer")
+                Text("Focus Session")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("\(record.actualMinutes) min \u{00B7} \(record.completedAt.formatted(date: .abbreviated, time: .omitted))")

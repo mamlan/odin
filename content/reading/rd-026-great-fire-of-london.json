@@ -1,0 +1,66 @@
+{
+  "id": "rd-026",
+  "title": "The Great Fire of London",
+  "topic": "history",
+  "difficulty": 3,
+  "text": "The fire started in a bakery in Pudding Lane shortly after midnight on Sunday 2 September and spread rapidly. The main firefighting technique of the time was the creation of firebreaks by means of removing structures in the fire's path. The Lord Mayor, Sir Thomas Bloodworth, hesitated in giving the order to employ this method. By the time large-scale demolitions were ordered on Sunday night, the wind had already fanned the bakery fire into a firestorm which defeated such measures. The fire pushed north on Monday into the heart of the City. Order in the streets broke down as rumours arose of suspicious foreigners setting fires. The fears of the homeless focused on the French and Dutch, England's enemies in the ongoing Second Anglo-Dutch War; these substantial immigrant groups became victims of street violence. On Tuesday, the fire spread over nearly the whole city, destroying Old St Paul's Cathedral and leaping the River Fleet to threaten Charles II's court at Whitehall Palace. Coordinated firefighting efforts were simultaneously getting underway. The battle to put out the fire is considered to have been won by two key factors: the strong east wind dropped, and the Tower of London garrison used gunpowder to create effective firebreaks, halting further spread eastward.",
+  "source": {
+    "kind": "wikipedia",
+    "title": "Great Fire of London (Wikipedia)",
+    "author": "Wikipedia contributors",
+    "url": "https://en.wikipedia.org/wiki/Great_Fire_of_London",
+    "license": "CC BY-SA 4.0",
+    "revisionId": 1376270657,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best summarizes the passage?",
+      "choices": [
+        "The fire was started deliberately by foreigners and was put out by the Lord Mayor himself.",
+        "A bakery fire grew into a firestorm after a late response, and ended when the wind dropped.",
+        "The fire destroyed the whole city within a single day and nothing could stop it.",
+        "Firefighters pumped water from the Thames to put out the fire on Sunday night."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage follows the fire from the bakery to the firestorm and names the two factors that finally ended it."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, why did the demolitions ordered on Sunday night fail to stop the fire?",
+      "choices": [
+        "The demolition crews refused to work after midnight.",
+        "The firebreaks were built in the wrong part of the city.",
+        "The Tower of London garrison had no gunpowder to use.",
+        "By then the wind had already fanned the fire into a firestorm."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage says that by the time large-scale demolitions were ordered, the wind had already turned the fire into a firestorm that defeated such measures."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What can be inferred about the Lord Mayor's hesitation to order firebreaks?",
+      "choices": [
+        "He had no authority to remove buildings in the fire's path.",
+        "He believed the fire would burn itself out by Monday.",
+        "Acting sooner might have given firebreaks a better chance of working.",
+        "He wanted the French and Dutch to be blamed for the fire."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage links his hesitation to the later failure of the demolitions, implying that earlier action could have helped."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the passage, \"fanned\" most nearly means",
+      "choices": [
+        "made stronger by blowing on it",
+        "slowed down by cooling it",
+        "spread out over a wide area",
+        "shown to many onlookers"
+      ],
+      "correctIndex": 0,
+      "explanation": "Wind fans a fire by feeding it air, helping it grow into a firestorm."
+    }
+  ]
+}

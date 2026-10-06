@@ -27,6 +27,7 @@ targets:
     resources:
       - path: Sources/Resources/Assets.xcassets
       - path: Sources/Resources/PrivacyInfo.xcprivacy
+      - path: Sources/Resources/Content
     info:
       path: Sources/Resources/Info.plist
       properties:
@@ -43,6 +44,7 @@ targets:
         PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
         PostHogHost: $(POSTHOG_HOST)
         SupportEmail: $(SUPPORT_EMAIL)
+        ContentBaseURL: $(CONTENT_BASE_URL)
         PrivacyPolicyURL: $(PRIVACY_POLICY_URL)
         TermsURL: $(TERMS_URL)
     # Family Controls entitlement — approved by Apple (developer.apple.com/contact/request/

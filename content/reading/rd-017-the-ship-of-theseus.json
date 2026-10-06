@@ -1,0 +1,63 @@
+{
+  "id": "rd-017",
+  "title": "The Ship of Theseus",
+  "topic": "philosophy",
+  "difficulty": 3,
+  "text": "According to an ancient story, the Athenians preserved the ship in which their hero Theseus had sailed home from Crete. As its wooden planks rotted, they replaced them one by one, until no original plank remained. Was it still the same ship? Philosophers have debated the puzzle for more than two thousand years, and it has never been settled by agreement.\n\nOne answer says yes: a ship's identity lies in its form and continuous history, not in its particular wood, much as a river is the same river though its water is never the same. Another says no: if every part is new, the object has been replaced rather than repaired. The puzzle deepens if someone collects the discarded planks and reassembles them. Now two ships exist, and each seems to have a claim to being the original.\n\nThe puzzle is not only a game. Our own bodies replace many of their cells over time, yet we regard ourselves as the same person. The story shows that questions of identity depend partly on what we choose to count as important, such as continuity, material, or purpose, and that reality alone does not decide the matter for us.",
+  "source": {
+    "kind": "original",
+    "title": "The Ship of Theseus",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "The Athenians were right to replace the ship's planks one at a time.",
+        "Philosophers finally agreed that the repaired ship was a new ship.",
+        "A river and a ship are the same kind of object in every respect.",
+        "The Ship of Theseus shows that identity depends partly on what we choose to treat as essential."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage presents the puzzle, the competing answers, and the lesson that identity depends on which features we count."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Which twist makes the puzzle more difficult?",
+      "choices": [
+        "The Athenians decide to burn the ship after it is repaired.",
+        "Theseus returns and refuses to recognize his old ship.",
+        "Someone reassembles the discarded planks into a second ship.",
+        "The river carries away the ship's last original plank."
+      ],
+      "correctIndex": 2,
+      "explanation": "The second paragraph says that reassembling the old planks produces two ships, each with a claim to being the original."
+    },
+    {
+      "skill": "inference",
+      "prompt": "How would someone who values continuous history most likely describe the repaired ship?",
+      "choices": [
+        "As still the same ship, because it changed gradually without a break",
+        "As a new ship, because none of its wood is original",
+        "As two different ships, because it has two histories",
+        "As neither ship nor boat, because it can no longer sail"
+      ],
+      "correctIndex": 0,
+      "explanation": "The first answer in the passage ties identity to form and continuous history rather than to the particular wood."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author mention the human body?",
+      "choices": [
+        "To prove that humans are the same as ships",
+        "To show that the puzzle applies to ordinary life",
+        "To explain why wood rots over time",
+        "To argue that people should avoid changing"
+      ],
+      "correctIndex": 1,
+      "explanation": "The author uses it to argue the puzzle is not only a game, since people also change their material and stay the same person."
+    }
+  ]
+}

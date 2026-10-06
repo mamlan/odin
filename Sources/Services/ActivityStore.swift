@@ -101,8 +101,7 @@ final class ActivityStore: ObservableObject {
         )
     }
 
-    // `hypothesis` is the required self-explanation LogAIUseSheet now collects before any AI use
-    // is logged ("what have you tried, or what's your best guess?") — carried into the timeline
+    // `hypothesis` is the self-explanation collected before an AI use is logged ("what have you tried, or what's your best guess?") — carried into the timeline
     // subtitle so the record of *why* it was allowed also shows what thinking happened first.
     func logAllowed(siteId: String, reason: String, hypothesis: String) {
         log(

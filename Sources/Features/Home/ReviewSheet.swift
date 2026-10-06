@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Same "attempt before reveal" shape as the puzzle hint and LogAIUseSheet's hypothesis field —
+// Same "attempt before reveal" shape as the puzzle hint and the reflection flow's prompts —
 // the generation/self-explanation effect only works if you actually try to produce the answer
 // yourself before seeing it, not just read it.
 struct ReviewSheet: View {

@@ -1,0 +1,63 @@
+{
+  "id": "rd-002",
+  "title": "How Bees Share Directions",
+  "topic": "nature",
+  "difficulty": 1,
+  "text": "When a honeybee finds a good patch of flowers, it returns to the hive and performs a short dance for its sisters. The dance is called the waggle dance. The bee walks forward in a straight line while shaking its body from side to side, then loops back to the start and repeats the pattern.\n\nThe dance is a kind of map. The direction of the straight run, measured against straight up on the vertical honeycomb, matches the angle between the sun and the flowers. If the bee runs straight up, the flowers lie in the direction of the sun. The longer the bee waggles, the farther away the flowers are. Other bees follow the dancer closely, then fly out to find the food themselves.\n\nThe Austrian scientist Karl von Frisch worked out the meaning of the dance through years of careful experiments, and he shared a Nobel Prize in 1973 for his discoveries about animal behavior.",
+  "source": {
+    "kind": "original",
+    "title": "How Bees Share Directions",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Honeybees dance mainly to keep the hive warm during cold weather.",
+        "Honeybees use a dance to tell their hive mates where food can be found.",
+        "Honeybees follow the sun in order to choose a place for a new hive.",
+        "Honeybees can only find flowers that are growing close to the hive."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage describes the waggle dance and shows that its direction and length point other bees to food."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What does the length of the waggle tell the other bees?",
+      "choices": [
+        "How far away the flowers are",
+        "How sweet the nectar will taste",
+        "How many bees should go",
+        "Which flowers are in bloom"
+      ],
+      "correctIndex": 0,
+      "explanation": "The text says the longer the bee waggles, the farther away the flowers are."
+    },
+    {
+      "skill": "inference",
+      "prompt": "A bee runs straight up the honeycomb during its dance. What can the other bees conclude?",
+      "choices": [
+        "The flowers are directly above the hive.",
+        "The flowers lie in the opposite direction from the sun.",
+        "The flowers are very far from the hive.",
+        "The flowers lie in the same direction as the sun."
+      ],
+      "correctIndex": 3,
+      "explanation": "Straight up on the comb stands for the direction of the sun, so the flowers are toward the sun."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author mention Karl von Frisch?",
+      "choices": [
+        "To argue that bees are more intelligent than most other insects",
+        "To explain how bees turn nectar into honey",
+        "To show the dance's meaning came from careful experiments",
+        "To describe a dance that he invented for beekeepers"
+      ],
+      "correctIndex": 2,
+      "explanation": "He is introduced as the scientist who decoded the dance through years of experiments, which supports the earlier claims."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "rd-018",
+  "title": "Comparative Advantage",
+  "topic": "economics",
+  "difficulty": 3,
+  "text": "Suppose a lawyer is also the fastest typist in her office. Should she type her own documents? Common sense says yes, since she does it best. Economists say probably not, and their reasoning, first set out by David Ricardo in the early nineteenth century, is called comparative advantage.\n\nThe key idea is opportunity cost, what you give up in order to do something. An hour the lawyer spends typing is an hour not spent on legal work, which earns far more. An assistant who types more slowly gives up much less by typing, because his time is worth less elsewhere. Even though the lawyer is better at both jobs, total output is greater if she focuses on law and he focuses on typing, and both can end up better off.\n\nThe same logic applies to countries. A nation does not need to be worse at making something to benefit from buying it abroad; it only needs to give up more than other countries do in order to make it. Critics note that real economies are messier, since workers who lose their jobs to trade may struggle to find new ones, but the principle explains why trade can create gains that are shared.",
+  "source": {
+    "kind": "original",
+    "title": "Comparative Advantage",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best summarizes the passage?",
+      "choices": [
+        "People should always do the particular task that they perform the most quickly.",
+        "Countries ought to make absolutely everything they need at home without trading.",
+        "Lawyers make better typists than most office assistants and so should type.",
+        "Even someone best at every task can gain by specializing where the sacrifice is smallest."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage uses the lawyer and the assistant, then countries, to show that specializing by opportunity cost creates gains."
+    },
+    {
+      "skill": "detail",
+      "prompt": "In the passage, what does \"opportunity cost\" mean?",
+      "choices": [
+        "The price charged for a chance to work",
+        "The money lost when a business closes",
+        "What you give up in order to do something",
+        "The time needed to learn a new skill"
+      ],
+      "correctIndex": 2,
+      "explanation": "The second paragraph defines it as what you give up in order to do something."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which situation best illustrates comparative advantage?",
+      "choices": [
+        "A baker buys flour because she cannot afford a mill of her own.",
+        "A surgeon hires an assistant to handle paperwork, though she could do it faster herself.",
+        "A student copies a friend's homework to save time.",
+        "A farmer stops growing wheat because the weather has been poor."
+      ],
+      "correctIndex": 1,
+      "explanation": "Like the lawyer, the surgeon does better work with her time on the job that gives up less when someone else does the paperwork."
+    },
+    {
+      "skill": "tone",
+      "prompt": "How does the author treat the critics of the idea?",
+      "choices": [
+        "Respectfully, by acknowledging a real difficulty they point out",
+        "Mockingly, by suggesting that they misunderstand economics",
+        "Angrily, by blaming them for opposing trade",
+        "Cautiously, by avoiding any mention of their views"
+      ],
+      "correctIndex": 0,
+      "explanation": "The author notes that real economies are messier and that displaced workers may struggle, while keeping the principle."
+    }
+  ]
+}

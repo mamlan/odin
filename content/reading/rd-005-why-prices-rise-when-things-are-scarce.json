@@ -1,0 +1,63 @@
+{
+  "id": "rd-005",
+  "title": "Why Prices Rise When Things Are Scarce",
+  "topic": "economics",
+  "difficulty": 2,
+  "text": "After a hurricane, a store that normally sells a bag of ice for three dollars might suddenly be able to sell every bag it has for ten. Prices tend to rise when something becomes scarce, meaning there is less of it than people want. When many buyers compete for a small supply, some are willing to pay more, and sellers notice.\n\nEconomists say prices act like signals. A high price tells buyers that the item is in short supply, so they may use less of it or find a substitute. It also tells sellers and producers that it would be profitable to bring in more, so trucks of ice start to arrive from farther away. In this way, the price helps move goods to the people who value them most.\n\nMany people nevertheless find sharp price increases after a disaster unfair. Some places have laws against \"price gouging\" that cap increases during emergencies. Supporters say these laws protect families who need essentials. Critics reply that low prices can encourage hoarding and discourage outside sellers from delivering more supplies. The disagreement is partly about economics and partly about what a fair society should look like.",
+  "source": {
+    "kind": "original",
+    "title": "Why Prices Rise When Things Are Scarce",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which sentence best states the main idea of the passage?",
+      "choices": [
+        "Stores should always sell goods at the same price, whatever the circumstances.",
+        "Price-gouging laws have been shown to make disasters less harmful.",
+        "Prices respond to scarcity, but people disagree about whether sharp increases are fair.",
+        "Hurricanes are the main reason that prices change in a market."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage explains how scarcity moves prices and then presents the fairness debate."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, what does a high price tell producers?",
+      "choices": [
+        "That buyers no longer want the product.",
+        "That it may be profitable to supply more.",
+        "That the government has capped the price.",
+        "That the item should be rationed fairly."
+      ],
+      "correctIndex": 1,
+      "explanation": "The second paragraph says a high price tells sellers and producers that bringing in more would be profitable."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement would a critic of price-gouging laws most likely agree with?",
+      "choices": [
+        "Families should never have to compete for scarce goods.",
+        "Sellers who raise prices are always acting unfairly.",
+        "Prices have no effect on how much people buy.",
+        "Capping prices can reduce supplies reaching a disaster area."
+      ],
+      "correctIndex": 3,
+      "explanation": "Critics argue that low prices encourage hoarding and discourage outside sellers from delivering supplies."
+    },
+    {
+      "skill": "tone",
+      "prompt": "The author's treatment of price-gouging laws is best described as",
+      "choices": [
+        "balanced, presenting both sides of the debate",
+        "strongly critical of the people who support them",
+        "dismissive of the idea that fairness matters",
+        "confused about what the laws are meant to do"
+      ],
+      "correctIndex": 0,
+      "explanation": "The author reports what each side says and ends by noting that the disagreement is partly about values."
+    }
+  ]
+}

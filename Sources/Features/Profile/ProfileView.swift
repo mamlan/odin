@@ -8,19 +8,14 @@ struct ProfileView: View {
     @EnvironmentObject private var journalStore: JournalStore
     @EnvironmentObject private var profile: UserProfileStore
     @EnvironmentObject private var assessmentStore: AssessmentStore
-    @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var router: TabRouter
-    @EnvironmentObject private var sync: CloudSyncService
 
     @State private var showingScoreDetails = false
     @State private var showingAssessmentIntro = false
     @State private var showingReasoning = false
-    @State private var showingAIApps = false
-    @State private var showingNotifications = false
     @State private var showingThinkingScoreInfo = false
     @State private var showingAccount = false
     @State private var showingPrivacy = false
-    @State private var showingSync = false
     @State private var showingHelpSupport = false
     @State private var showingAbout = false
 
@@ -49,26 +44,9 @@ struct ProfileView: View {
                         },
                     ])
 
-                    SettingsSection(title: "AI & Focus", rows: [
-                        SettingsRowItem(icon: "square.grid.2x2", title: "AI Apps", subtitle: aiAppsSubtitle) {
-                            showingAIApps = true
-                        },
-                        SettingsRowItem(icon: "bell", title: "Notifications", subtitle: "Reminders and alerts") {
-                            showingNotifications = true
-                        },
-                    ])
-
                     SettingsSection(title: "App", rows: [
-                        SettingsRowItem(icon: "person", title: "Account", subtitle: "Manage your profile") {
+                        SettingsRowItem(icon: "person", title: "Account", subtitle: "Profile, AI apps and reminders") {
                             showingAccount = true
-                        },
-                        SettingsRowItem(
-                            icon: sync.status.iconName,
-                            title: "Sync & Backup",
-                            subtitle: sync.status.needsAttention ? sync.status.summary : "iCloud synchronization",
-                            subtitleColor: sync.status.needsAttention ? AppTheme.accentYellow : nil
-                        ) {
-                            showingSync = true
                         },
                     ])
 
@@ -99,12 +77,9 @@ struct ProfileView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showingScoreDetails) { ProgressStatsView() }
             .navigationDestination(isPresented: $showingReasoning) { ReasoningView() }
-            .navigationDestination(isPresented: $showingAIApps) { BlockedAppsView() }
-            .navigationDestination(isPresented: $showingNotifications) { NotificationsSettingsView() }
             .navigationDestination(isPresented: $showingThinkingScoreInfo) { ThinkingScoreInfoView() }
             .navigationDestination(isPresented: $showingAccount) { AccountView() }
             .navigationDestination(isPresented: $showingPrivacy) { PrivacyView() }
-            .navigationDestination(isPresented: $showingSync) { SyncStatusView() }
             .navigationDestination(isPresented: $showingHelpSupport) { HelpSupportView() }
             .navigationDestination(isPresented: $showingAbout) { AboutView() }
             .sheet(isPresented: $showingAssessmentIntro) { AssessmentIntroView() }
@@ -112,6 +87,9 @@ struct ProfileView: View {
                 showingReasoning = false
                 showingAssessmentIntro = false
             }
+            // The weekly reminder lands here and opens the check straight away.
+            .onAppear(perform: openPendingAssessment)
+            .onChange(of: router.pendingAssessment) { _, _ in openPendingAssessment() }
         }
     }
 
@@ -202,20 +180,18 @@ struct ProfileView: View {
         return "Next assessment in \(days) day\(days == 1 ? "" : "s")"
     }
 
+    private func openPendingAssessment() {
+        guard router.pendingAssessment else { return }
+        router.pendingAssessment = false
+        openAssessment()
+    }
+
     // Inside the cooldown there's nothing to start, so this opens the results instead.
     private func openAssessment() {
         if assessmentStore.isEligibleForRetest {
             showingAssessmentIntro = true
         } else {
             showingReasoning = true
-        }
-    }
-
-    private var aiAppsSubtitle: String {
-        switch appBlockingService.selection.applicationTokens.count {
-        case 0: return "Choose which apps to monitor"
-        case 1: return "1 app being monitored"
-        case let count: return "\(count) apps being monitored"
         }
     }
 
@@ -253,7 +229,5 @@ struct ProfileView: View {
         .environmentObject(AssessmentStore())
         .environmentObject(TabRouter())
         .environmentObject(UserProfileStore())
-        .environmentObject(AppBlockingService())
         .environmentObject(FocusScheduleStore())
-        .environmentObject(CloudSyncService())
 }

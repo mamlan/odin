@@ -1,0 +1,63 @@
+{
+  "id": "rd-004",
+  "title": "How GPS Knows Where You Are",
+  "topic": "technology",
+  "difficulty": 2,
+  "text": "A GPS receiver in your phone does not send anything to satellites. It only listens. About thirty satellites orbit Earth, and each one continuously broadcasts a signal that says, in effect, \"I am here, and the time is now.\" The receiver notes when each signal arrives. Because radio signals travel at a known speed, the delay between sending and arriving reveals how far away each satellite is.\n\nOne distance is not enough. It places you somewhere on the surface of a giant imaginary sphere around that satellite. A second satellite narrows the possibilities to a circle where two spheres meet, and a third narrows it to just two points, one of which is usually far out in space. A fourth signal is used to correct the receiver's clock, which is far less precise than the atomic clocks on the satellites.\n\nTiming is everything. A clock error of just one millionth of a second would put the calculated position off by about three hundred meters. This is why the satellites carry extremely accurate clocks, and why engineers must even account for effects predicted by Einstein's theory of relativity.",
+  "source": {
+    "kind": "original",
+    "title": "How GPS Knows Where You Are",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "A GPS receiver sends a signal to a satellite and waits for a reply.",
+        "A GPS receiver works out its position by timing signals from several satellites.",
+        "Satellites take photographs of the ground to find where a phone is.",
+        "Atomic clocks are installed inside every phone that uses GPS."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage explains how delays in signals from multiple satellites are turned into a position."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Why is a fourth satellite signal useful?",
+      "choices": [
+        "It chooses which of two possible points is closest to the ground.",
+        "It lets the satellites find out where the receiver is.",
+        "It helps correct the receiver's less precise clock.",
+        "It increases the speed at which radio signals travel."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage says the fourth signal is used to correct the receiver's clock."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which conclusion is best supported by the passage?",
+      "choices": [
+        "Phones with poor clocks cannot receive satellite signals at all.",
+        "GPS satellites must stay perfectly still above one spot on Earth.",
+        "Radio signals travel more slowly than light does.",
+        "Very small timing errors can cause large errors in position."
+      ],
+      "correctIndex": 3,
+      "explanation": "A one-millionth-of-a-second error moves the position by about three hundred meters, so timing must be extremely accurate."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "As used in the first paragraph, \"in effect\" most nearly means",
+      "choices": [
+        "in practical terms",
+        "by accident",
+        "for a short time",
+        "after a delay"
+      ],
+      "correctIndex": 0,
+      "explanation": "The signal does not literally speak; the phrase introduces what the broadcast amounts to in practice."
+    }
+  ]
+}

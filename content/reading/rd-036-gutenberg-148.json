@@ -1,0 +1,66 @@
+{
+  "id": "rd-036",
+  "title": "Franklin's Project of Moral Perfection",
+  "topic": "psychology",
+  "difficulty": 4,
+  "text": "It was about this time I conceiv'd the bold and arduous project of arriving at moral perfection. I wish'd to live without committing any fault at any time; I would conquer all that either natural inclination, custom, or company might lead me into. As I knew, or thought I knew, what was right and wrong, I did not see why I might not always do the one and avoid the other. But I soon found I had undertaken a task of more difficulty than I had imagined. While my care was employ'd in guarding against one fault, I was often surprised by another; habit took the advantage of inattention; inclination was sometimes too strong for reason. I concluded, at length, that the mere speculative conviction that it was our interest to be completely virtuous, was not sufficient to prevent our slipping; and that the contrary habits must be broken, and good ones acquired and established, before we can have any dependence on a steady, uniform rectitude of conduct. For this purpose I therefore contrived the following method.\n\nIn the various enumerations of the moral virtues I had met with in my reading, I found the catalogue more or less numerous, as different writers included more or fewer ideas under the same name. Temperance, for example, was by some confined to eating and drinking, while by others it was extended to mean the moderating every other pleasure, appetite, inclination, or passion, bodily or mental, even to our avarice and ambition. I propos'd to myself, for the sake of clearness, to use rather more names, with fewer ideas annex'd to each, than a few names with more ideas; and I included under thirteen names of virtues all that at that time occurr'd to me as necessary or desirable, and annexed to each a short precept, which fully express'd the extent I gave to its meaning.",
+  "source": {
+    "kind": "public_domain",
+    "title": "The Autobiography of Benjamin Franklin",
+    "author": "Benjamin Franklin",
+    "url": "https://www.gutenberg.org/ebooks/148",
+    "license": "Public domain (US)",
+    "publicationYear": 1791,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What did Franklin conclude after his first attempt to become perfectly virtuous?",
+      "choices": [
+        "Moral perfection is easy for a person who knows right from wrong.",
+        "Virtue can be learned only from the writings of other people.",
+        "Good intentions are not enough; bad habits must be broken and good ones established.",
+        "It is better to avoid faults than to build good habits."
+      ],
+      "correctIndex": 2,
+      "explanation": "He found that knowing it was in his interest to be virtuous did not stop him from slipping, so he needed to change habits."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Why did Franklin use thirteen names of virtues instead of fewer?",
+      "choices": [
+        "So that he could practice a different virtue each month",
+        "So that he would match the lists of earlier writers",
+        "So that he could avoid the longer names that confused him",
+        "So that each name carried fewer ideas, which made its meaning clearer"
+      ],
+      "correctIndex": 3,
+      "explanation": "He says he chose more names with fewer ideas attached to each, for the sake of clearness."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What can be inferred about Franklin's approach to self-improvement?",
+      "choices": [
+        "He believed that moral questions cannot be answered by reasoning.",
+        "He treated it as a practical problem requiring a method, not just good intentions.",
+        "He thought that most people have no need to improve.",
+        "He expected that perfection could be reached in a single day."
+      ],
+      "correctIndex": 1,
+      "explanation": "After failing through intention alone, he says, \"I therefore contrived the following method.\""
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the first paragraph, \"rectitude\" most nearly means",
+      "choices": [
+        "morally upright behavior",
+        "careful planning ahead",
+        "great physical strength",
+        "quiet reflection alone"
+      ],
+      "correctIndex": 0,
+      "explanation": "He wants a steady, uniform rectitude of conduct, meaning behavior that is consistently good."
+    }
+  ]
+}

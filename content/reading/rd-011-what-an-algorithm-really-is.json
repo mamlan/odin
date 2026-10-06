@@ -1,0 +1,63 @@
+{
+  "id": "rd-011",
+  "title": "What an Algorithm Really Is",
+  "topic": "technology",
+  "difficulty": 3,
+  "text": "The word algorithm sounds technical, but the idea is old and simple: an algorithm is a precise list of steps for solving a problem. A recipe is an algorithm for cooking a dish. Directions for driving to a friend's house are an algorithm for getting there. The word itself comes from the name of al-Khwarizmi, a ninth-century mathematician from Baghdad whose books on arithmetic helped spread methods of calculation across Europe.\n\nWhat makes an algorithm useful to a computer is that every step is unambiguous. \"Add a pinch of salt\" would puzzle a machine, but \"add 2.5 grams of salt\" would not. Computers can follow millions of such steps each second without getting tired or bored, which is why they excel at tasks like sorting names or finding the shortest route on a map.\n\nAlgorithms are not automatically fair or wise, however. A program that screens job applicants, for instance, may learn patterns from past hiring decisions. If those decisions were biased, the algorithm can repeat the bias at scale, and it can look objective while doing so. The steps may be precise, but the data and goals behind them still come from people.",
+  "source": {
+    "kind": "original",
+    "title": "What an Algorithm Really Is",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Algorithms were invented in the twentieth century to run computers.",
+        "An algorithm is a precise set of steps, and its results still depend on human choices.",
+        "Computers can make fair decisions without any human guidance at all.",
+        "A recipe is more reliable than the directions used by a computer."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage defines algorithms, explains why computers use them, and warns that human data and goals shape the outcome."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Why would \"add a pinch of salt\" be a poor instruction for a computer?",
+      "choices": [
+        "It uses a word that computers cannot store in memory.",
+        "It would take the machine too long to carry out.",
+        "It is not precise enough to follow without judgment.",
+        "It asks the machine to taste the food it is making."
+      ],
+      "correctIndex": 2,
+      "explanation": "The second paragraph contrasts it with a measured amount and says every step must be unambiguous."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What does the author suggest about an algorithm that looks objective?",
+      "choices": [
+        "It must be correct because it follows exact steps.",
+        "It was probably written by a mathematician from Baghdad.",
+        "It cannot be used to screen people for jobs.",
+        "It may still repeat biases contained in the data it learned from."
+      ],
+      "correctIndex": 3,
+      "explanation": "The last paragraph says a biased history can be repeated at scale by a program that looks objective."
+    },
+    {
+      "skill": "structure",
+      "prompt": "The final sentence mainly serves to",
+      "choices": [
+        "remind readers that people shape how algorithms work",
+        "introduce a new example about driving directions",
+        "praise computers for following steps without tiring",
+        "explain where the word algorithm came from"
+      ],
+      "correctIndex": 0,
+      "explanation": "It summarizes the warning: precise steps are still built on data and goals chosen by people."
+    }
+  ]
+}

@@ -13,6 +13,8 @@ final class TabRouter: ObservableObject {
     @Published var selectedTab: RootTab = .home
     // Set by a tapped reminder; ThinkView opens it and clears it.
     @Published var pendingThinkDestination: ThinkDestination?
+    // Set by the weekly assessment reminder; ProfileView opens the assessment and clears it.
+    @Published var pendingAssessment = false
     @Published var dismissToken = UUID()
 
     func returnHome() {

@@ -13,7 +13,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
     static let shared = NotificationRouter()
 
     @MainActor private weak var router: TabRouter?
-    @MainActor private var pending: ThinkDestination?
+    @MainActor private var pending: ReminderKind?
 
     @MainActor
     func attach(_ router: TabRouter) {
@@ -25,19 +25,24 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
     }
 
     @MainActor
-    private func deliver(_ destination: ThinkDestination) {
+    private func deliver(_ kind: ReminderKind) {
         guard let router else {
-            pending = destination
+            pending = kind
             return
         }
-        router.selectedTab = .think
-        router.pendingThinkDestination = destination
+        if kind.opensAssessment {
+            router.selectedTab = .profile
+            router.pendingAssessment = true
+        } else {
+            router.selectedTab = .think
+            router.pendingThinkDestination = kind.destination
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard let raw = response.notification.request.content.userInfo["reminderKind"] as? String,
               let kind = ReminderKind(rawValue: raw) else { return }
-        await MainActor.run { deliver(kind.destination) }
+        await MainActor.run { deliver(kind) }
     }
 
     // Reminders are meant to be seen even while the app is open.

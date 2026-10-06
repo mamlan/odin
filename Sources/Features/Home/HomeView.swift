@@ -11,7 +11,8 @@ struct HomeView: View {
     @EnvironmentObject private var xpStore: XPStore
     @EnvironmentObject private var reviewStore: ReviewStore
     @EnvironmentObject private var router: TabRouter
-    @State private var showingLogSheet = false
+    @EnvironmentObject private var assessmentStore: AssessmentStore
+    @State private var showingAssessmentIntro = false
     @State private var presentedReviewItem: ReviewItem?
 
     private var todaysReviewItem: ReviewItem? {
@@ -86,23 +87,19 @@ struct HomeView: View {
                 }
 
                 // The score always shows — it doesn't depend on a message limit, so it's valid
-                // during the baseline week too. The baseline card sits under it rather than
-                // replacing it.
+                // during the baseline week too.
                 heroRingSection
-
-                if usageStore.isMeasuring {
-                    measuringCard
-                }
 
                 if let session = focusSessionStore.activeSession, focusSessionStore.isActive {
                     focusBanner(session)
                 }
 
-                PrimaryButton(title: "Start Thinking Session", icon: "brain.head.profile") {
-                    showingLogSheet = true
-                }
-
                 DailyQuestsCard(quests: dailyQuestStore.todaysQuests, isComplete: dailyQuestStore.isPaid)
+
+                // Due once a week (see AssessmentSchedule) — until it's taken, it stays here.
+                if assessmentStore.isEligibleForRetest {
+                    weeklyCheckCard
+                }
 
                 if let reviewItem = todaysReviewItem {
                     reviewCard(reviewItem)
@@ -117,8 +114,9 @@ struct HomeView: View {
             .padding(16)
         }
         .screenBackground()
-        .sheet(isPresented: $showingLogSheet) { LogAIUseSheet() }
+        .sheet(isPresented: $showingAssessmentIntro) { AssessmentIntroView() }
         .sheet(item: $presentedReviewItem) { ReviewSheet(item: $0) }
+        .onChange(of: router.dismissToken) { _, _ in showingAssessmentIntro = false }
         .onAppear {
             usageStore.refreshForNewDayIfNeeded()
             dailyQuestStore.checkForCompletions(
@@ -305,24 +303,6 @@ struct HomeView: View {
         .cardStyle(greenTinted: true)
     }
 
-    private var measuringCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Measuring your baseline")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.textPrimary)
-                Spacer()
-                Text("Day \(usageStore.measurementDayNumber) of 7")
-                    .font(.appBody)
-                    .foregroundStyle(AppTheme.textSecondary)
-            }
-            Text("Use AI as you normally would — limits are off this week. Messages so far today: \(usageStore.usage.count).")
-                .font(.appCaption)
-                .foregroundStyle(AppTheme.textTertiary)
-        }
-        .cardStyle(greenTinted: true)
-    }
-
     private var baselineResultCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Your baseline is \(usageStore.justMeasuredBaseline) messages a day")
@@ -370,31 +350,97 @@ struct HomeView: View {
         .cardStyle(greenTinted: true)
     }
 
+    // A small bird asks the question, so it reads as someone checking in rather than a list row.
     private func reviewCard(_ item: ReviewItem) -> some View {
         Button {
             presentedReviewItem = item
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "arrow.counterclockwise.circle.fill")
-                    .font(.system(size: 20))
+            HStack(alignment: .top, spacing: 14) {
+                RecallAvatar(size: 54)
+                    .padding(.top, 2)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("QUICK RECALL")
+                            .font(.system(size: 11, weight: .semibold))
+                            .tracking(1.3)
+                            .foregroundStyle(AppTheme.accentGreen)
+                        Spacer()
+                        ThinkingDots()
+                    }
+
+                    // The speech bubble, with its tail pointing back at the bird.
+                    ZStack(alignment: .topLeading) {
+                        Rectangle()
+                            .fill(AppTheme.surface)
+                            .frame(width: 12, height: 12)
+                            .rotationEffect(.degrees(45))
+                            .offset(x: -5, y: 14)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("Remember this?")
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.textPrimary)
+                            Text(item.prompt)
+                                .font(.appBody)
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .lineLimit(3)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(AppTheme.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+
+                    HStack(spacing: 6) {
+                        Text("Try to recall it")
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    .font(.statLabel)
                     .foregroundStyle(AppTheme.accentGreen)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Remember this?")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    Text(item.prompt)
-                        .font(.appCaption)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .lineLimit(2)
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12))
-                    .foregroundStyle(AppTheme.textTertiary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(greenTinted: true)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens a short recall exercise")
+    }
+
+    private var weeklyCheckCard: some View {
+        Button {
+            showingAssessmentIntro = true
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "brain")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(AppTheme.accentGreen)
+                    .frame(width: 30)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Weekly reasoning check")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text(assessmentStore.latestResult == nil
+                         ? "Take your first check \u{2014} it only takes a couple of minutes."
+                         : "It\u{2019}s been a week. See how your thinking has developed.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle(greenTinted: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private func skillLevelUpBanner(_ category: ActivityCategory) -> some View {
@@ -444,5 +490,6 @@ struct HomeView: View {
         .environmentObject(XPStore())
         .environmentObject(ReviewStore())
         .environmentObject(AppBlockingService())
+        .environmentObject(AssessmentStore())
         .environmentObject(TabRouter())
 }

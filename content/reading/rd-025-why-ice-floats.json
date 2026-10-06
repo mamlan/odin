@@ -1,0 +1,63 @@
+{
+  "id": "rd-025",
+  "title": "Why Ice Floats",
+  "topic": "science",
+  "difficulty": 1,
+  "text": "Most liquids get denser as they cool, and when they freeze, the solid sinks in the liquid. Water behaves differently. As water cools, it gets denser until it reaches about four degrees Celsius. Below that temperature, it starts to expand, and when it freezes it takes up about nine percent more space than the same amount of liquid water. Because ice is less dense than liquid water, it floats.\n\nThis unusual behavior is important for life. In winter, a lake cools from the top. The coldest water and then the ice stay at the surface, where the ice acts like a blanket that slows further heat loss. The water beneath stays liquid, and fish and other animals can survive there until spring. If ice sank instead, lakes could freeze from the bottom up and might freeze solid.\n\nThe expansion of freezing water has everyday effects too. Water that seeps into cracks in a road and freezes can widen them, which is one reason potholes form in cold climates.",
+  "source": {
+    "kind": "original",
+    "title": "Why Ice Floats",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How fish survive in water that has no oxygen",
+        "Why most liquids become less dense as they freeze",
+        "Why ice floats and how that matters for life and for roads",
+        "How lakes are measured by scientists in winter"
+      ],
+      "correctIndex": 2,
+      "explanation": "It explains that ice is less dense than water and then gives the effects on lakes and on road cracks."
+    },
+    {
+      "skill": "detail",
+      "prompt": "At about what temperature is water at its densest?",
+      "choices": [
+        "About zero degrees Celsius",
+        "About nine degrees Celsius",
+        "About ten degrees below zero",
+        "About four degrees Celsius"
+      ],
+      "correctIndex": 3,
+      "explanation": "The first paragraph says water gets denser as it cools until it reaches about four degrees Celsius."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why can fish survive under a frozen lake?",
+      "choices": [
+        "The ice stays on top and slows heat loss, so the water below stays liquid.",
+        "The ice sinks to the bottom of the lake and keeps the fish warm there.",
+        "Fish are able to live inside the ice itself through the whole winter.",
+        "The water at the top of the lake never gets cold enough to freeze."
+      ],
+      "correctIndex": 0,
+      "explanation": "The second paragraph says ice at the surface acts like a blanket, keeping the water beneath liquid."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the first paragraph, \"expand\" most nearly means",
+      "choices": [
+        "become much colder",
+        "take up more space",
+        "move more slowly",
+        "break into smaller pieces"
+      ],
+      "correctIndex": 1,
+      "explanation": "Freezing water takes up about nine percent more space, which is why ice is less dense."
+    }
+  ]
+}

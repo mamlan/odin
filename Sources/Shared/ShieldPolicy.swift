@@ -5,7 +5,7 @@ import Foundation
 // and the shield screens all reach the same answer, and it can be unit tested.
 //
 // Precedence, strongest first:
-//   1. A focus session (Deep Work / Think First) is running -> blocked, and nothing can open it.
+//   1. A focus session is running -> blocked, and nothing can open it.
 //   2. An access window is open (earned by thinking first)  -> open.
 //   3. Today's budget is used up                            -> blocked.
 //   4. A scheduled AI-free period is running                -> blocked.

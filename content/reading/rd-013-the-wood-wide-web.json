@@ -1,0 +1,63 @@
+{
+  "id": "rd-013",
+  "title": "The Wood Wide Web",
+  "topic": "nature",
+  "difficulty": 3,
+  "text": "Beneath a forest floor lies a vast network of fungal threads. Many trees form partnerships with fungi in which the fungus wraps around or enters the tree's roots. The tree gives the fungus sugars it has made through photosynthesis, and the fungus delivers water and minerals such as phosphorus gathered by its far-reaching threads. Because one fungus can link the roots of several trees, the connections are sometimes nicknamed the \"wood wide web.\"\n\nPopular accounts have described these networks as a kind of forest internet, with \"mother trees\" feeding their seedlings and trees warning neighbors of danger. Some experiments do show that carbon and chemical signals can move between connected plants. But many scientists argue that the picture has been oversold. It is hard to prove that these transfers actually help the receiving tree survive, or that trees send them for the benefit of others, rather than as a side effect of the fungus looking after its own interests.\n\nThe fair summary is that fungal partnerships are real and important, while the more dramatic claims are still being tested. Good science often means holding both ideas at once.",
+  "source": {
+    "kind": "original",
+    "title": "The Wood Wide Web",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Fungi harm the trees they attach to by stealing their water.",
+        "Trees warn one another of danger through their roots, as scientists have proved.",
+        "Forests would disappear without the help of mother trees.",
+        "Fungal networks are real and useful to trees, but claims that they work like a forest internet are debated."
+      ],
+      "correctIndex": 3,
+      "explanation": "It confirms the partnerships, then explains why the more dramatic claims go beyond the evidence."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, what does the fungus receive from the tree?",
+      "choices": [
+        "Water and minerals from the soil",
+        "Sugars made through photosynthesis",
+        "Seeds that the fungus can plant",
+        "Warnings about nearby danger"
+      ],
+      "correctIndex": 1,
+      "explanation": "The first paragraph says the tree gives the fungus sugars, and the fungus supplies water and minerals."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What is the author's attitude toward the \"forest internet\" idea?",
+      "choices": [
+        "It contains something real but goes further than the evidence allows.",
+        "It is a complete invention with no scientific basis.",
+        "It has been fully confirmed by many experiments.",
+        "It is not worth discussing until new technology arrives."
+      ],
+      "correctIndex": 0,
+      "explanation": "The author accepts that signals can move between plants but says the stronger claims are still being tested."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the second paragraph, \"oversold\" most nearly means",
+      "choices": [
+        "offered for sale at too high a price",
+        "made available to too many people",
+        "made to sound more impressive than it is",
+        "ignored by most of the public"
+      ],
+      "correctIndex": 2,
+      "explanation": "Scientists argue the popular picture claims more than has been shown."
+    }
+  ]
+}

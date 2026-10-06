@@ -9,6 +9,7 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
     case morningJournal
     case eveningReflection
     case dailyChallenge
+    case weeklyAssessment
 
     var id: String { rawValue }
 
@@ -17,6 +18,7 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
         case .morningJournal: return "Morning journal"
         case .eveningReflection: return "Evening reflection"
         case .dailyChallenge: return "Daily Challenge"
+        case .weeklyAssessment: return "Weekly reasoning check"
         }
     }
 
@@ -25,6 +27,7 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
         case .morningJournal: return "Start the day by writing down what\u{2019}s on your mind"
         case .eveningReflection: return "Look back on what you figured out today"
         case .dailyChallenge: return "A nudge to try today\u{2019}s puzzle without AI"
+        case .weeklyAssessment: return "Every Sunday \u{2014} a short check on how your reasoning is developing"
         }
     }
 
@@ -32,7 +35,8 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .morningJournal: return "sunrise"
         case .eveningReflection: return "moon.stars"
-        case .dailyChallenge: return "brain"
+        case .dailyChallenge: return "puzzlepiece"
+        case .weeklyAssessment: return "brain"
         }
     }
 
@@ -41,14 +45,19 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
         case .morningJournal: return (8, 30)
         case .eveningReflection: return (21, 0)
         case .dailyChallenge: return (12, 30)
+        case .weeklyAssessment: return (10, 0)
         }
     }
+
+    /// Calendar weekday (1 = Sunday) for reminders that repeat weekly; nil repeats daily.
+    var weekday: Int? { self == .weeklyAssessment ? 1 : nil }
 
     var notificationTitle: String {
         switch self {
         case .morningJournal: return "Morning thought"
         case .eveningReflection: return "Daily reflection"
         case .dailyChallenge: return "Daily Challenge"
+        case .weeklyAssessment: return "Weekly reasoning check"
         }
     }
 
@@ -57,8 +66,12 @@ enum ReminderKind: String, CaseIterable, Codable, Identifiable {
         case .morningJournal: return "What\u{2019}s one thing you want to think through today?"
         case .eveningReflection: return "What did you figure out today without AI?"
         case .dailyChallenge: return "Today\u{2019}s puzzle is ready. Can you solve it without AI?"
+        case .weeklyAssessment: return "A couple of minutes to see how your thinking is developing."
         }
     }
+
+    /// The weekly check opens the assessment (in Profile) rather than a spot in the Think tab.
+    var opensAssessment: Bool { self == .weeklyAssessment }
 
     // Where tapping the notification should land inside the Think tab.
     var destination: ThinkDestination {
@@ -146,12 +159,12 @@ final class ReminderStore: ObservableObject {
         await schedule(kind)
     }
 
-    /// Onboarding's single "Allow Notifications": the morning and evening journaling nudges. The
-    /// Daily Challenge reminder stays off until the user chooses it in Settings.
+    /// Onboarding's single "Allow Notifications": the morning and evening journaling nudges and the
+    /// weekly reasoning check. The Daily Challenge reminder stays off until the user chooses it.
     @discardableResult
     func enableDefaults() async -> Bool {
         guard await requestAuthorizationIfNeeded() else { return false }
-        for kind in [ReminderKind.morningJournal, .eveningReflection] {
+        for kind in [ReminderKind.morningJournal, .eveningReflection, .weeklyAssessment] {
             var updated = setting(for: kind)
             updated.isEnabled = true
             settings[kind.rawValue] = updated
@@ -205,6 +218,7 @@ final class ReminderStore: ObservableObject {
         var time = DateComponents()
         time.hour = setting.hour
         time.minute = setting.minute
+        time.weekday = kind.weekday
         let trigger = UNCalendarNotificationTrigger(dateMatching: time, repeats: true)
         try? await center.add(UNNotificationRequest(identifier: kind.identifier, content: content, trigger: trigger))
     }

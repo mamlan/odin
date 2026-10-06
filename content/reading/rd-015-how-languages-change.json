@@ -1,0 +1,63 @@
+{
+  "id": "rd-015",
+  "title": "How Languages Change",
+  "topic": "language",
+  "difficulty": 3,
+  "text": "Read a few lines of Old English and you will not recognize them as the ancestor of the English you speak. \"Hwaet! We Gardena in geardagum\" opens the poem Beowulf, which survives in a manuscript about a thousand years old. Languages change constantly, and no one is in charge of the process. Sounds drift: the vowel in the word \"house\" was once pronounced like the vowel in \"loose,\" and during a long period called the Great Vowel Shift, many English vowels moved. Words shift in meaning, as \"nice\" once meant \"foolish.\" New words arrive by borrowing, so English has taken thousands of words from French, Latin, Norse, and many other languages.\n\nSome people treat change as decay and insist that certain usages are wrong. Linguists tend to take a different view. They describe how people actually speak, noting that every living language is changing and that today's careful rule was often yesterday's mistake. This does not mean that anything goes, since communication depends on shared conventions. It means that the conventions are agreements that move over time, not laws of nature.",
+  "source": {
+    "kind": "original",
+    "title": "How Languages Change",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Old English was a more precise language than the English of today.",
+        "Languages change continuously, and linguists treat this as normal rather than as decay.",
+        "Rules of grammar should be fixed so that English stops changing.",
+        "Borrowing words from other languages is damaging English."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage gives examples of sound, meaning, and vocabulary change, then explains the linguists' neutral view."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, how did the meaning of \"nice\" change?",
+      "choices": [
+        "It once meant \"loud.\"",
+        "It once meant \"borrowed.\"",
+        "It once meant \"careful.\"",
+        "It once meant \"foolish.\""
+      ],
+      "correctIndex": 3,
+      "explanation": "The first paragraph gives \"nice\" as an example of a word that once meant \"foolish.\""
+    },
+    {
+      "skill": "inference",
+      "prompt": "How would a linguist most likely respond to someone who calls a new usage \"wrong\"?",
+      "choices": [
+        "By pointing out that many accepted usages were once considered mistakes",
+        "By agreeing that the new usage should be banned from schools",
+        "By saying that every possible usage is equally clear",
+        "By claiming that language never changes in the first place"
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage says today's careful rule was often yesterday's mistake."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the last paragraph, \"conventions\" most nearly means",
+      "choices": [
+        "large meetings of people who study words",
+        "strict laws written by governments",
+        "shared agreements about how to use language",
+        "old poems that few people can read"
+      ],
+      "correctIndex": 2,
+      "explanation": "The author contrasts conventions with laws of nature, calling them agreements that move over time."
+    }
+  ]
+}

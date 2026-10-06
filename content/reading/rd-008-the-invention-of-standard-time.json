@@ -1,0 +1,63 @@
+{
+  "id": "rd-008",
+  "title": "The Invention of Standard Time",
+  "topic": "history",
+  "difficulty": 2,
+  "text": "Today we take for granted that a clock in Chicago and a clock in New York differ by exactly one hour. For most of history, no such system existed. Each town set its clocks by the sun, so noon arrived when the sun was highest overhead. Because the sun reaches its highest point slightly later as you travel west, cities only a few miles apart kept slightly different times.\n\nRailroads changed that. A train traveling a few hundred miles passed through dozens of local times, and timetables became confusing and even dangerous when two trains shared a single track. In 1883, American and Canadian railroad companies adopted a system of standard time zones, and most towns soon followed because it was simply easier to live by the railroad's clock.\n\nGovernments did not formally adopt time zones until later. In 1884, delegates from many nations met in Washington and chose the line passing through Greenwich, England, as the starting point for measuring longitude and time around the world. Even then, adoption was gradual, and some places resisted, arguing that a clock set by distant officials was an insult to local tradition.",
+  "source": {
+    "kind": "original",
+    "title": "The Invention of Standard Time",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Governments invented time zones in order to control how people lived.",
+        "Every town in the world now sets its clocks by the highest point of the sun.",
+        "Railroads created a need for standard time, which replaced time set locally by the sun.",
+        "Trains became safer because they stopped using timetables."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage traces how local sun time gave way to standard time, driven first by the railroads."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What did the delegates at the 1884 meeting decide?",
+      "choices": [
+        "That all railroads in the world must use one common timetable",
+        "That Greenwich would be the starting point for longitude and time",
+        "That every town should keep setting its clocks by the sun",
+        "That clocks in Washington would control the whole world"
+      ],
+      "correctIndex": 1,
+      "explanation": "The last paragraph says they chose the Greenwich line as the starting point for longitude and time."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why did most towns adopt railroad time before governments required it?",
+      "choices": [
+        "They were afraid of being punished by the railroad companies.",
+        "They no longer had a way of telling when noon came.",
+        "They had been ordered to do so by the delegates in Washington.",
+        "It was more convenient to follow the clock that the trains ran on."
+      ],
+      "correctIndex": 3,
+      "explanation": "The text says towns followed because it was simply easier to live by the railroad's clock."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the last paragraph, \"resisted\" most nearly means",
+      "choices": [
+        "refused to accept the change",
+        "began to copy the change quickly",
+        "became confused by the change",
+        "forgot about the change entirely"
+      ],
+      "correctIndex": 0,
+      "explanation": "The places that resisted objected that distant officials were overriding local tradition."
+    }
+  ]
+}

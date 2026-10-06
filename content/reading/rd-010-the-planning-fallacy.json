@@ -1,0 +1,63 @@
+{
+  "id": "rd-010",
+  "title": "The Planning Fallacy",
+  "topic": "psychology",
+  "difficulty": 3,
+  "text": "Most people have experienced it: you estimate that a task will take two hours, and it takes five. Psychologists Daniel Kahneman and Amos Tversky named this tendency the planning fallacy. What makes it surprising is that it persists even when people know their past projects ran late. When asked about a new project, they tend to picture the smooth, best-case path and overlook the delays, interruptions, and mistakes that nearly always occur.\n\nThe pattern appears far beyond homework and household chores. Large public projects are famous for it. The Sydney Opera House was originally expected to open in a few years and instead took about fourteen years, at a cost many times the first estimate.\n\nOne remedy is to look outside your own plan. Rather than asking how long this project will take, ask how long similar projects have taken for others, and start from that figure. Planners sometimes call this using the \"outside view.\" It feels less personal and less optimistic, but it tends to be more accurate than the confident story we tell ourselves about a task that exists only in our imagination.",
+  "source": {
+    "kind": "original",
+    "title": "The Planning Fallacy",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "A common habit of underestimating how long projects take, and a way to correct it",
+        "Why large public buildings are always finished after their deadlines",
+        "How psychologists first learned to measure the speed of thinking",
+        "A method for finishing homework in less time than expected"
+      ],
+      "correctIndex": 0,
+      "explanation": "It names the planning fallacy, shows examples, and ends with the outside view as a remedy."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What does the \"outside view\" recommend?",
+      "choices": [
+        "Imagining the best possible outcome for the project",
+        "Asking a friend to complete the project in your place",
+        "Setting a deadline that is shorter than you need",
+        "Starting from how long similar projects took other people"
+      ],
+      "correctIndex": 3,
+      "explanation": "The third paragraph says to ask how long similar projects have taken for others and start from that figure."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement is best supported by the passage?",
+      "choices": [
+        "People who know about the planning fallacy never make late plans.",
+        "Projects that are planned carefully always finish ahead of schedule.",
+        "Remembering that earlier projects ran late does not by itself prevent over-optimistic estimates.",
+        "Kahneman and Tversky proved that nobody can estimate time accurately."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage stresses that the fallacy persists even when people know their past projects ran late."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author mention the Sydney Opera House?",
+      "choices": [
+        "To argue that famous buildings are not worth their cost",
+        "To show that the planning fallacy affects large projects as well",
+        "To explain how the outside view was first invented",
+        "To compare architects with psychologists"
+      ],
+      "correctIndex": 1,
+      "explanation": "It is offered as a well-known large project that ran far past its first time and cost estimates."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "rd-003",
+  "title": "The First Great Library",
+  "topic": "history",
+  "difficulty": 1,
+  "text": "More than 2,600 years ago, an Assyrian king named Ashurbanipal built one of the earliest great libraries in the world. It stood in his capital city, Nineveh, in what is now Iraq. Ashurbanipal could read and write, which was unusual for a king, and he wanted a collection of knowledge from across his lands.\n\nThere was no paper then, so scribes pressed wedge-shaped marks into soft clay tablets and let them dry. Tens of thousands of tablets and fragments were gathered. They held royal letters, medical advice, lists of omens, hymns, and stories, including parts of the Epic of Gilgamesh. Scribes copied older texts from cities across the region, so the library preserved writings that might otherwise have been lost.\n\nWhen Nineveh was destroyed in 612 BCE, the library's buildings burned. Ironically, the fire baked many of the clay tablets hard, helping them survive. Archaeologists dug them up in the nineteenth century, and many are now in the British Museum, where scholars are still reading them.",
+  "source": {
+    "kind": "original",
+    "title": "The First Great Library",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which sentence best summarizes the passage?",
+      "choices": [
+        "An ancient king burned his own library to keep its knowledge secret.",
+        "Scribes in Nineveh invented paper so that books could be copied faster.",
+        "Archaeologists built a new library to hold the tablets they found.",
+        "A king collected writings on clay tablets that still survive today."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage covers why the library was built, what it held, and how its tablets survived to the present."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What did Ashurbanipal's scribes do with older texts?",
+      "choices": [
+        "They copied them from cities across the region.",
+        "They burned them to make room for new writing.",
+        "They translated them onto sheets of paper.",
+        "They sold them to travelers from other lands."
+      ],
+      "correctIndex": 0,
+      "explanation": "The second paragraph says scribes copied older texts from cities across the region."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why is Ashurbanipal's library so valuable to historians today?",
+      "choices": [
+        "It is the only library from the ancient world that ever existed.",
+        "It contains only royal letters written by the king himself.",
+        "It preserved writings from many places that might otherwise have disappeared.",
+        "It was built from paper that has lasted for thousands of years."
+      ],
+      "correctIndex": 2,
+      "explanation": "Because scribes copied texts from across the region and the tablets survived, the library keeps writings that would probably have been lost."
+    },
+    {
+      "skill": "structure",
+      "prompt": "The word \"Ironically\" in the last paragraph signals that",
+      "choices": [
+        "the fire was started on purpose by the king's scribes.",
+        "the fire had an effect opposite to what one would expect.",
+        "the tablets were already damaged before the fire began.",
+        "the library had been built too close to the city walls."
+      ],
+      "correctIndex": 1,
+      "explanation": "A fire would normally destroy a collection, but here it hardened the clay and helped the tablets last."
+    }
+  ]
+}

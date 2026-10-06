@@ -1,0 +1,63 @@
+{
+  "id": "rd-021",
+  "title": "The Limits of Falsifiability",
+  "topic": "philosophy",
+  "difficulty": 5,
+  "text": "The philosopher Karl Popper argued that what separates science from other kinds of belief is falsifiability. A scientific theory must forbid certain observations, so that it could in principle be shown wrong. A claim that fits every possible outcome, he said, explains nothing.\n\nThe idea is attractive, but the history of science complicates it. In the 1840s astronomers found that Uranus did not move as Newton's theory predicted. They did not abandon the theory. Instead, they proposed an unseen planet whose gravity was disturbing Uranus, and when telescopes were pointed where the calculations suggested, they found Neptune. Later, a similar discrepancy in the orbit of Mercury led some astronomers to propose another hidden planet, which was never found. That puzzle was resolved only when Einstein's theory of gravity replaced Newton's.\n\nBoth episodes involved the same reasoning, yet one rescued a theory and the other eventually helped overthrow it. Philosophers such as Thomas Kuhn and Imre Lakatos concluded that scientists rarely discard a theory because of a single anomaly. They tend to adjust their assumptions until a better alternative arrives. This does not make falsifiability worthless, but it suggests that testing a theory is a slower and messier process than a single decisive experiment.",
+  "source": {
+    "kind": "original",
+    "title": "The Limits of Falsifiability",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best summarizes the passage?",
+      "choices": [
+        "Popper's idea about falsifiability has been completely disproved by later work.",
+        "Falsifiability is useful, but real scientific testing is messier than it implies.",
+        "Astronomers discovered Neptune only by abandoning Newton's theory entirely.",
+        "A single experiment is always enough to decide whether a theory is true."
+      ],
+      "correctIndex": 1,
+      "explanation": "It introduces Popper's idea, complicates it with two astronomy episodes, and concludes that testing is messier than a decisive experiment."
+    },
+    {
+      "skill": "detail",
+      "prompt": "How did astronomers respond when Uranus did not move as predicted?",
+      "choices": [
+        "They proposed an unseen planet whose gravity was disturbing Uranus.",
+        "They concluded that Newton's theory must be abandoned.",
+        "They decided that telescopes could not measure Uranus accurately.",
+        "They replaced Newton's theory with Einstein's theory."
+      ],
+      "correctIndex": 0,
+      "explanation": "The second paragraph says they kept the theory and proposed a hidden planet, which led to the discovery of Neptune."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What do the cases of Neptune and Mercury show when taken together?",
+      "choices": [
+        "Hidden planets always turn out to be real once a telescope is aimed correctly.",
+        "Einstein's theory was based on the failure to find a planet near Mercury.",
+        "Anomalies in planetary motion can safely be ignored by astronomers.",
+        "The same kind of reasoning can end in a discovery or in a dead end."
+      ],
+      "correctIndex": 3,
+      "explanation": "Both episodes proposed a hidden planet to save Newton's theory, yet one succeeded and the other was never found."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the last paragraph, \"anomaly\" most nearly means",
+      "choices": [
+        "a theory that has been proved correct",
+        "a mistake made by a careless scientist",
+        "an observation that does not fit expectations",
+        "a planet that has not yet been named"
+      ],
+      "correctIndex": 2,
+      "explanation": "Uranus's and Mercury's orbits did not match what the theory predicted, which is an anomaly."
+    }
+  ]
+}

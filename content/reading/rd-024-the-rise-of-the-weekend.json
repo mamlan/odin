@@ -1,0 +1,63 @@
+{
+  "id": "rd-024",
+  "title": "The Rise of the Weekend",
+  "topic": "history",
+  "difficulty": 2,
+  "text": "For much of history, most people worked most days. Many workers rested on a religious holy day, but a regular two-day break from work was unknown. In nineteenth-century Britain, some factory workers began taking Monday off as well, informally nicknamed \"Saint Monday,\" which their employers disliked.\n\nGradually, workers and unions pushed for shorter hours, arguing that people needed time to rest, to care for their families, and to live beyond their jobs. Some factories began to close on Saturday afternoons, and the idea spread. In the United States, Henry Ford announced in 1926 that his car factories would operate on a five-day, forty-hour week. He is often said to have acted out of generosity, but he also reasoned that workers with free time would buy more things, including cars.\n\nToday, the two-day weekend is so familiar that it is hard to imagine the week without it. Yet it was an invention, shaped by decades of argument between workers and employers about the proper balance between work and life.",
+  "source": {
+    "kind": "original",
+    "title": "The Rise of the Weekend",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "The weekend was invented by Henry Ford in a single year of planning.",
+        "People have always rested for two full days every single week.",
+        "Employers have always supported shorter working hours for workers.",
+        "The two-day weekend developed gradually through pressure from workers."
+      ],
+      "correctIndex": 3,
+      "explanation": "The passage follows the weekend from an unusual break to a familiar custom shaped by decades of argument."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What did Henry Ford announce in 1926?",
+      "choices": [
+        "A five-day, forty-hour week in his car factories",
+        "A ban on working at night in his car factories",
+        "A plan to close his factories every Monday",
+        "A law that would give all workers two days of rest"
+      ],
+      "correctIndex": 0,
+      "explanation": "The second paragraph says his factories would operate on a five-day, forty-hour week."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why does the author say Ford may not have acted only out of generosity?",
+      "choices": [
+        "He wanted workers to have time to organize unions.",
+        "He had been ordered to reduce hours by the government.",
+        "He expected workers with free time to spend more money, including on cars.",
+        "He believed that tired workers made better cars."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage says he reasoned that workers with free time would buy more things, including cars."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author describe the weekend as \"an invention\"?",
+      "choices": [
+        "To suggest that it was patented by a factory owner long ago",
+        "To stress that it is a human creation, not a natural feature of life",
+        "To argue that it will soon disappear from working life",
+        "To claim that it is a recent idea from this very century"
+      ],
+      "correctIndex": 1,
+      "explanation": "The last paragraph says that, despite its familiarity, it was shaped by argument between workers and employers."
+    }
+  ]
+}

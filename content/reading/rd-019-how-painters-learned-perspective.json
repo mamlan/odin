@@ -1,0 +1,63 @@
+{
+  "id": "rd-019",
+  "title": "How Painters Learned Perspective",
+  "topic": "arts",
+  "difficulty": 4,
+  "text": "Medieval paintings often look flat to modern eyes. Figures float against golden backgrounds, and a building may show its front and its side at once. This was not for lack of skill. Painters were mainly interested in showing sacred meaning and a figure's importance, not in recording how a scene would appear to a single eye.\n\nThat changed in fifteenth-century Italy. The architect Filippo Brunelleschi is said to have demonstrated, around 1415, a method of drawing buildings as the eye truly sees them, with parallel lines appearing to meet at a distant point on the horizon, the vanishing point. A few years later, Leon Battista Alberti wrote the first known treatise explaining the method to painters. Once artists adopted it, their pictures seemed to open like windows onto a believable space.\n\nLinear perspective did not make later art better than earlier art, however. It simply expressed a new set of priorities, a growing interest in observation, mathematics, and the individual viewpoint. Many modern painters have deliberately abandoned it, showing that how a picture is drawn reflects what its makers choose to value.",
+  "source": {
+    "kind": "original",
+    "title": "How Painters Learned Perspective",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Medieval painters were unable to draw realistic buildings at all.",
+        "Perspective made the art that followed far better than medieval art.",
+        "Perspective emerged in Renaissance Italy because painters' priorities changed.",
+        "Brunelleschi and Alberti worked together on every painting they made."
+      ],
+      "correctIndex": 2,
+      "explanation": "The passage argues that flat medieval painting reflected different goals and that perspective reflected new ones."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, what is the vanishing point?",
+      "choices": [
+        "The place on a canvas where the painter signs his name",
+        "The edge of a painting where the background fades out",
+        "The center of a figure that the painter wants to emphasize",
+        "The distant point on the horizon where parallel lines appear to meet"
+      ],
+      "correctIndex": 3,
+      "explanation": "The second paragraph describes parallel lines appearing to meet at a distant point on the horizon, the vanishing point."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What can be inferred about the flat style of medieval painting?",
+      "choices": [
+        "It reflected what painters wanted to show, not an inability to draw.",
+        "It was chosen because paint was too expensive for detail.",
+        "It was copied from art that came from Italy.",
+        "It was disliked by the people who ordered the paintings."
+      ],
+      "correctIndex": 0,
+      "explanation": "The author says it was not for lack of skill and that painters cared about sacred meaning and importance."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the second paragraph, \"treatise\" most nearly means",
+      "choices": [
+        "a short song that is taught to students",
+        "a formal written work on a subject",
+        "a business agreement between two painters",
+        "a drawing made while traveling"
+      ],
+      "correctIndex": 1,
+      "explanation": "Alberti's treatise explained the method to painters, so it is a written explanation."
+    }
+  ]
+}

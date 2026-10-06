@@ -1,0 +1,63 @@
+{
+  "id": "rd-006",
+  "title": "Life in a Tide Pool",
+  "topic": "nature",
+  "difficulty": 2,
+  "text": "Twice a day, the ocean retreats from the rocky shore and leaves behind small pools of seawater. These tide pools are among the harshest homes on Earth. During low tide, the animals living in them face baking sun, drying wind, and rainwater that dilutes the salt. Hours later, the tide returns and waves crash over them with tremendous force.\n\nCreatures that survive here have remarkable adaptations. Barnacles glue themselves to rock and seal their shells shut to trap moisture until the water returns. Sea anemones pull in their tentacles and cover themselves with bits of shell and gravel, which keeps them from drying out. Mussels hold on with strong threads, and limpets clamp down on the same small patch of rock, which they fit so tightly that they hardly lose water.\n\nLife in a tide pool is not only about enduring. Hungry sea stars creep in when the water is deep and feed on mussels, and crabs hunt among the rocks. Scientists have found that removing a single predator, such as the sea star, can allow mussels to crowd out other species, which shows how closely the pool's animals depend on one another.",
+  "source": {
+    "kind": "original",
+    "title": "Life in a Tide Pool",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How tide pool animals cope with harsh conditions",
+        "Why the ocean rises and falls twice every day",
+        "How scientists keep sea stars alive in laboratories",
+        "Which sea animals make the best pets for beginners"
+      ],
+      "correctIndex": 0,
+      "explanation": "It describes the hardships of tide pools, the adaptations that help animals cope, and how they depend on each other."
+    },
+    {
+      "skill": "detail",
+      "prompt": "How do barnacles protect themselves at low tide?",
+      "choices": [
+        "They bury themselves in the wet sand.",
+        "They seal their shells shut to trap moisture.",
+        "They cover their bodies with bits of shell.",
+        "They crawl into deeper water until the tide returns."
+      ],
+      "correctIndex": 1,
+      "explanation": "Barnacles glue themselves to rock and seal their shells; covering with shell bits is what anemones do."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What can be inferred from the effect of removing sea stars?",
+      "choices": [
+        "Mussels are harmed by living near crabs.",
+        "Sea stars are the strongest animals in the pool.",
+        "Predators can keep one species from taking over the pool.",
+        "Tide pools stay exactly the same whatever happens to the animals."
+      ],
+      "correctIndex": 2,
+      "explanation": "Without the sea star, mussels crowd out other species, so the predator was holding the mussels in check."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the last paragraph, \"enduring\" most nearly means",
+      "choices": [
+        "escaping danger",
+        "hunting for food",
+        "growing larger",
+        "surviving hardship"
+      ],
+      "correctIndex": 3,
+      "explanation": "The sentence contrasts merely getting through the tough conditions with the active relationships among the animals."
+    }
+  ]
+}

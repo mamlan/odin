@@ -4,12 +4,15 @@ import Foundation
 // one, ask for AI access — in one place instead of copied into each screen. (They had drifted:
 // each screen did a slightly different subset.)
 //
-// Both kinds of session block the AI apps while they run:
-//   - Deep Work (.timer): uninterrupted focus time of a chosen length.
-//   - Think First (.thinkFirst): a short, guided think-time. Finishing it — not stopping early —
-//     earns the chance to open AI for a short window (see openAIAccess).
+// There is one kind of session: pick a length and what you're working on or stuck on, and your AI
+// apps are blocked until it ends. Finish the whole thing and, if you still need AI, you can open
+// the apps for a short window (see openAIAccess) — you gave it a real try first. (Sessions saved
+// before this was one flow may be tagged `.thinkFirst`; they're treated the same.)
 @MainActor
 enum FocusSessionActions {
+    /// Session lengths offered everywhere a length is chosen.
+    static let durationChoices = [5, 15, 25, 45, 60]
+
     static func start(
         kind: FocusSessionKind,
         reason: FocusReason,
@@ -51,12 +54,12 @@ enum FocusSessionActions {
         appBlockingService: AppBlockingService
     ) {
         switch finished.kind {
-        case .thinkFirst:
+        case .thinkFirst:   // saved before sessions became one flow
             activityStore.logFocusSessionCompleted(reason: finished.reason, minutes: finished.actualMinutes, category: finished.category)
         case .timer:
             activityStore.logDeepWorkCompleted(minutes: finished.actualMinutes, category: finished.category)
         }
-        xpStore.award(max(5, finished.actualMinutes / 2), reason: finished.kind == .thinkFirst ? "Think First session" : "Focus timer")
+        xpStore.award(max(5, finished.actualMinutes / 2), reason: "Focus session")
         appBlockingService.endFocusSession()
         challengeStore.checkForCompletions(usageStore: usageStore, activityStore: activityStore, xpStore: xpStore)
     }

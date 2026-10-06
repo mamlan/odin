@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Consolidates what had become five near-identical `private func primaryButton` copies
-// (SettingsView, LogAIUseSheet, ReviewSheet, FocusView, LogManualWorkSheet) into one component —
+// (SettingsView, ReviewSheet, FocusView, LogManualWorkSheet) into one component —
 // both to stop the duplication and to guarantee every primary action in the app looks the same
 // without each screen having to remember the current radius/weight/color by hand.
 struct PrimaryButton: View {

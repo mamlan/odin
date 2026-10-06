@@ -1,0 +1,67 @@
+{
+  "id": "rd-037",
+  "title": "What Children Teach Us",
+  "topic": "philosophy",
+  "difficulty": 4,
+  "text": "What pretty oracles nature yields us on this text in the face and behavior of children, babes, and even brutes! That divided and rebel mind, that distrust of a sentiment because our arithmetic has computed the strength and means opposed to our purpose, these have not. Their mind being whole, their eye is as yet unconquered, and when we look in their faces we are disconcerted. Infancy conforms to nobody; all conform to it; so that one babe commonly makes four or five out of the adults who prattle and play to it. So God has armed youth and puberty and manhood no less with its own piquancy and charm, and made it enviable and gracious and its claims not to be put by, if it will stand by itself. Do not think the youth has no force, because he cannot speak to you and me. Hark! in the next room his voice is sufficiently clear and emphatic. It seems he knows how to speak to his contemporaries. Bashful or bold then, he will know how to make us seniors very unnecessary.",
+  "source": {
+    "kind": "public_domain",
+    "title": "Essays — First Series",
+    "author": "Ralph Waldo Emerson",
+    "url": "https://www.gutenberg.org/ebooks/2944",
+    "license": "Public domain (US)",
+    "publicationYear": 1841,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What does Emerson argue in the passage?",
+      "choices": [
+        "Children should be taught to obey their elders more quickly.",
+        "Adults are wiser than the young because of what they have learned.",
+        "Children's whole, undivided minds give them a confidence that adults often lose.",
+        "Young people have no force until they learn how to speak."
+      ],
+      "correctIndex": 2,
+      "explanation": "He praises the whole mind and unconquered eye of children, contrasting them with the divided, doubting mind of adults."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to Emerson, why do we feel disconcerted when we look in a child's face?",
+      "choices": [
+        "A child is usually angry with the adults nearby.",
+        "A child's mind is whole, so the child's eye is as yet unconquered.",
+        "A child asks questions that adults cannot answer.",
+        "A child looks at adults with sadness and pity."
+      ],
+      "correctIndex": 1,
+      "explanation": "He says that because their mind is whole, their eye is as yet unconquered, and looking into their faces disconcerts us."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What does Emerson imply about adults who \"compute the strength\" arrayed against their purpose?",
+      "choices": [
+        "Their calculating can make them distrust their own feelings.",
+        "They are wiser than children and so act more bravely.",
+        "They succeed more often than people who trust their feelings.",
+        "They have little interest in what children think."
+      ],
+      "correctIndex": 0,
+      "explanation": "The \"divided and rebel mind\" that distrusts a sentiment because of calculation is what children do not have."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the passage, \"piquancy\" most nearly means",
+      "choices": [
+        "a feeling of bitterness",
+        "a habit of silence",
+        "a lack of strength",
+        "an appealing liveliness"
+      ],
+      "correctIndex": 3,
+      "explanation": "Emerson pairs it with \"charm\" when describing the appeal of youth and manhood."
+    }
+  ],
+  "difficultyReason": "Archaic vocabulary; short sentences understate the difficulty."
+}

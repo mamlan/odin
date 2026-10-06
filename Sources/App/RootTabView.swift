@@ -16,6 +16,7 @@ struct RootTabView: View {
     @EnvironmentObject private var xpStore: XPStore
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var router: TabRouter
+    @EnvironmentObject private var contentService: ContentService
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var reflectionSession: PendingReflectionSession?
@@ -68,6 +69,7 @@ struct RootTabView: View {
             // Puts the shield back if an access window or focus session ended while Odin was closed.
             appBlockingService.refreshShield()
             checkForPendingReflection()
+            Task { await contentService.refreshIfNeeded() }
         }
     }
 
@@ -125,4 +127,5 @@ struct PendingReflectionSession: Identifiable {
         .environmentObject(AssessmentStore())
         .environmentObject(TabRouter())
         .environmentObject(FocusScheduleStore())
+        .environmentObject(ContentService())
 }

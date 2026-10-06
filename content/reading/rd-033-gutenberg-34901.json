@@ -1,0 +1,66 @@
+{
+  "id": "rd-033",
+  "title": "Knowing Only Your Own Side",
+  "topic": "philosophy",
+  "difficulty": 5,
+  "text": "What Cicero practised as the means of forensic success, requires to be imitated by all who study any subject in order to arrive at the truth. He who knows only his own side of the case, knows little of that. His reasons may be good, and no one may have been able to refute them. But if he is equally unable to refute the reasons on the opposite side; if he does not so much as know what they are, he has no ground for preferring either opinion. The rational position for him would be suspension of judgment, and unless he contents himself with that, he is either led by authority, or adopts, like the generality of the world, the side to which he feels most inclination. Nor is it enough that he should hear the arguments of adversaries from his own teachers, presented as they state them, and accompanied by what they offer as refutations. That is not the way to do justice to the arguments, or bring them into real contact with his own mind. He must be able to hear them from persons who actually believe them; who defend them in earnest, and do their very utmost for them. He must know them in their most plausible and persuasive form; he must feel the whole force of the difficulty which the true view of the subject has to encounter and dispose of; else he will never really possess himself of the portion of truth which meets and removes that difficulty. Ninety-nine in a hundred of what are called educated men are in this condition; even of those who can argue fluently for their opinions. Their conclusion may be true, but it might be false for anything they know: they have never thrown themselves into the mental position of those who think differently from them, and considered what such persons may have to say; and consequently they do not, in any proper sense of the word, know the doctrine which they themselves profess.",
+  "source": {
+    "kind": "public_domain",
+    "title": "On Liberty",
+    "author": "John Stuart Mill",
+    "url": "https://www.gutenberg.org/ebooks/34901",
+    "license": "Public domain (US)",
+    "publicationYear": 1859,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is Mill's main argument in the passage?",
+      "choices": [
+        "Opinions are best formed by trusting the teachers one respects most.",
+        "To understand your own opinion, you must know the strongest arguments against it.",
+        "Most educated people hold opinions that turn out to be false.",
+        "Arguments should be avoided because they rarely change anyone's mind."
+      ],
+      "correctIndex": 1,
+      "explanation": "Mill says someone who knows only his own side knows little even of that, and that opposing arguments must be known in their strongest form."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to Mill, why is it not enough to hear opposing arguments from one's own teachers?",
+      "choices": [
+        "They present those arguments their own way, so the student never feels their real force.",
+        "They usually do not know what the opposing arguments are, so they leave them out.",
+        "They rarely give any refutations of the opposing arguments, so students stay unconvinced.",
+        "They explain the arguments too quickly for most students to follow them closely."
+      ],
+      "correctIndex": 0,
+      "explanation": "Mill says the arguments must be heard from people who actually believe them, defended in earnest, rather than as teachers state them."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What would Mill advise someone who has heard arguments for only one side of a question?",
+      "choices": [
+        "To choose the side that feels most natural",
+        "To trust the opinion held by most educated people",
+        "To hold back judgment until the other side is understood",
+        "To avoid thinking about the question further"
+      ],
+      "correctIndex": 2,
+      "explanation": "He calls suspension of judgment the rational position for a person who cannot answer the reasons on the opposite side."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the phrase \"forensic success,\" the word \"forensic\" most nearly relates to",
+      "choices": [
+        "investigating crimes with science",
+        "teaching a subject to students",
+        "managing a business well",
+        "arguing a case before others"
+      ],
+      "correctIndex": 3,
+      "explanation": "Mill refers to Cicero's practice of studying his opponent's case, which brought success in arguing cases."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "rd-014",
+  "title": "Why Cities Are Hotter",
+  "topic": "science",
+  "difficulty": 3,
+  "text": "On a summer night, a city can be several degrees warmer than the countryside around it. This is called the urban heat island effect, and it has several causes. Dark surfaces such as asphalt roads and roofs absorb much of the sunlight that strikes them and then release that heat slowly after sunset. Concrete and brick store heat in the same way. Meanwhile, cities have fewer trees and less open soil, which means less shade and less water evaporating from leaves and the ground. Evaporation cools the air, much as sweat cools skin.\n\nThe shape of a city matters too. Tall buildings trap heat between them and block the breeze that would carry it away. Air conditioners, cars, and factories add waste heat of their own.\n\nThe effect is more than a discomfort. Hotter nights make it harder for people, especially the elderly, to recover from daytime heat, and they increase demand for electricity. Cities are responding with simple measures: planting trees, adding green roofs, and painting roofs and pavements in lighter colors that reflect more sunlight. The results show that a city's temperature is partly a matter of design choices.",
+  "source": {
+    "kind": "original",
+    "title": "Why Cities Are Hotter",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How air conditioners were invented to cool large buildings",
+        "Why cities are warmer than nearby countryside, and what can be done about it",
+        "Why summer nights are warmer than summer days in every place",
+        "How tall buildings are designed to catch the wind"
+      ],
+      "correctIndex": 1,
+      "explanation": "It lists the causes of the urban heat island effect, its consequences, and the measures cities use against it."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Why does evaporation matter in this passage?",
+      "choices": [
+        "It stores heat in concrete and brick.",
+        "It blocks the breeze between tall buildings.",
+        "It cools the air around leaves and soil.",
+        "It makes roads and roofs darker."
+      ],
+      "correctIndex": 2,
+      "explanation": "The first paragraph says evaporation cools the air, much as sweat cools skin, and cities have less of it."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why would painting roofs a lighter color help?",
+      "choices": [
+        "Lighter roofs reflect more sunlight, so they absorb less heat.",
+        "Lighter roofs make the air above the city evaporate faster.",
+        "Lighter roofs produce shade for the streets below them.",
+        "Lighter roofs reduce the amount of waste heat from factories."
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage says dark surfaces absorb sunlight and that lighter colors reflect more of it."
+    },
+    {
+      "skill": "tone",
+      "prompt": "The last sentence suggests that the author thinks",
+      "choices": [
+        "the heat island effect cannot be reduced at all",
+        "the temperature of a city is decided by nature alone",
+        "cities should stop using electricity at night",
+        "people can reduce the heat island effect by how they build cities"
+      ],
+      "correctIndex": 3,
+      "explanation": "Saying temperature is partly a matter of design choices implies that better choices can lower it."
+    }
+  ]
+}

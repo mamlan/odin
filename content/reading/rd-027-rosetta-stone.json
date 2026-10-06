@@ -1,0 +1,66 @@
+{
+  "id": "rd-027",
+  "title": "The Rosetta Stone",
+  "topic": "history",
+  "difficulty": 4,
+  "text": "The stone was carved during the Hellenistic period and is believed to have originally been displayed within a temple, possibly at Sais. It was probably moved in late antiquity or during the Mamluk period, and was eventually used as building material in the construction of Fort Julien near the town of Rashid (Rosetta) in the Nile Delta. It was found there in July 1799 by French army officer Pierre-François Bouchard during France's invasion of Egypt. It was the first Ancient Egyptian bilingual text recovered in modern times, and it aroused widespread public interest with its potential to decipher this previously untranslated hieroglyphic script. Lithographic copies and plaster casts soon began circulating among European museums and scholars. When the British defeated the French, they took the stone to London under the terms of the Capitulation of Alexandria in 1801. Since 1802, it has been on public display at the British Museum almost continuously and it is the most visited object there.\n\nStudy of the decree was already underway when the first complete translation of the Greek text was published in 1803. Jean-François Champollion announced the transliteration of the Egyptian scripts in Paris in 1822; it took longer still before scholars were able to read Ancient Egyptian inscriptions and literature confidently. Major advances in the decoding were recognition that the stone offered three versions of the same text (1799); that the Demotic text used phonetic characters to spell foreign names (1802); that the hieroglyphic text did so as well, and had pervasive similarities to the Demotic (1814); and that phonetic characters were also used to spell native Egyptian words (1822–1824).",
+  "source": {
+    "kind": "wikipedia",
+    "title": "Rosetta Stone (Wikipedia)",
+    "author": "Wikipedia contributors",
+    "url": "https://en.wikipedia.org/wiki/Rosetta_Stone",
+    "license": "CC BY-SA 4.0",
+    "revisionId": 1370483867,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best summarizes the passage?",
+      "choices": [
+        "The Rosetta Stone was carved in London and later sent to Egypt by ship.",
+        "The Rosetta Stone was found in 1799 and gradually helped scholars read Egyptian writing.",
+        "Champollion found the Rosetta Stone while a fort was being built in 1822.",
+        "The stone's Greek text could not be translated until the twentieth century."
+      ],
+      "correctIndex": 1,
+      "explanation": "It covers the stone's discovery, its journey to the British Museum, and the stages by which its scripts were decoded."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Who found the Rosetta Stone, and when?",
+      "choices": [
+        "A French army officer, in July 1799",
+        "A British scholar, in 1802",
+        "Jean-François Champollion, in 1822",
+        "An Egyptian priest, in 1801"
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage says it was found in July 1799 by the French army officer Pierre-François Bouchard."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why would having the same text in three versions help scholars?",
+      "choices": [
+        "They could prove which version had been written first.",
+        "They could decide which version the king preferred.",
+        "They could compare scripts they could not read with one they could read.",
+        "They could avoid translating any of the three versions."
+      ],
+      "correctIndex": 2,
+      "explanation": "The Greek text was translated in 1803, and recognizing that all three versions said the same thing allowed it to guide the decoding of the others."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the passage, \"decipher\" most nearly means",
+      "choices": [
+        "carve into stone",
+        "copy for others",
+        "move from one place to another",
+        "work out the meaning of"
+      ],
+      "correctIndex": 3,
+      "explanation": "The stone excited interest because it might allow an untranslated script to be understood."
+    }
+  ]
+}

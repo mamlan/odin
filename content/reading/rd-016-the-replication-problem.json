@@ -1,0 +1,63 @@
+{
+  "id": "rd-016",
+  "title": "The Replication Problem",
+  "topic": "science",
+  "difficulty": 4,
+  "text": "A scientific finding is only as trustworthy as its ability to be repeated. In 2015, a large group of psychologists attempted to repeat one hundred published experiments. Fewer than half produced the same result, and the effects that did reappear were usually smaller than first reported. The episode helped launch what is now called the replication crisis, and similar concerns have since surfaced in medicine, economics, and other fields.\n\nSeveral causes are suspected. Studies with few participants are more likely to produce striking results by chance alone. Journals prefer to publish surprising positive findings, so null results often stay in a drawer, which makes the published record look more convincing than the full evidence. Researchers also have many small choices in how to analyze data, and testing many options until something looks significant can turn noise into apparent discovery, often with no intent to deceive.\n\nRemedies are being adopted. Some journals now accept studies on the strength of their methods before the results are known, researchers can register their analysis plans in advance, and larger samples are increasingly expected. These reforms do not mean that science has failed. Detecting and correcting such weaknesses is exactly what the scientific method is meant to do.",
+  "source": {
+    "kind": "original",
+    "title": "The Replication Problem",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best summarizes the passage?",
+      "choices": [
+        "Psychology experiments are worthless because researchers deliberately cheat.",
+        "Many published findings did not hold up when repeated, and science is adopting reforms to fix the causes.",
+        "Medicine and economics have already solved the problem that psychology faces.",
+        "Repeating experiments is too expensive to be worthwhile for scientists."
+      ],
+      "correctIndex": 1,
+      "explanation": "It describes the 2015 result, the suspected causes, and the reforms now under way."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, what happened when psychologists tried to repeat one hundred published experiments?",
+      "choices": [
+        "Almost all of them gave the same result.",
+        "Most of them could not be attempted at all.",
+        "Fewer than half gave the same result.",
+        "Exactly half of them gave larger effects than before."
+      ],
+      "correctIndex": 2,
+      "explanation": "The first paragraph says fewer than half produced the same result, and the effects that returned were usually smaller."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why can the published record look more convincing than the full evidence?",
+      "choices": [
+        "Studies with unexciting results are often never published.",
+        "Journals check every result by repeating the experiment themselves.",
+        "Researchers are not allowed to analyze their data in different ways.",
+        "Small studies always produce more reliable results than large ones."
+      ],
+      "correctIndex": 0,
+      "explanation": "The passage says null results often stay in a drawer, so readers see mainly the positive findings."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author end with the final sentence?",
+      "choices": [
+        "To suggest that scientific research should be stopped",
+        "To claim that the 2015 study was badly designed",
+        "To explain why journals prefer surprising findings",
+        "To present the problems as part of how science corrects itself"
+      ],
+      "correctIndex": 3,
+      "explanation": "It reframes the crisis as the scientific method detecting and correcting its own weaknesses."
+    }
+  ]
+}

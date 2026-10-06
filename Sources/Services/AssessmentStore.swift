@@ -13,7 +13,6 @@ final class AssessmentStore: ObservableObject {
     private let defaults: UserDefaults
     private static let resultsKey = "rethink.assessment.results"
     private static let shownIdsKey = "rethink.assessment.shownBankItemIds"
-    static let cooldownDays = 30
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -28,16 +27,13 @@ final class AssessmentStore: ObservableObject {
         results.max { $0.date < $1.date }
     }
 
+    /// Weekly: due again once a calendar week has passed (see AssessmentSchedule).
     var isEligibleForRetest: Bool {
-        guard let latest = latestResult,
-              let cooldownEnd = Calendar.current.date(byAdding: .day, value: Self.cooldownDays, to: latest.date) else { return true }
-        return Date() >= cooldownEnd
+        AssessmentSchedule.isDue(lastTaken: latestResult?.date)
     }
 
     var daysUntilEligible: Int {
-        guard let latest = latestResult,
-              let cooldownEnd = Calendar.current.date(byAdding: .day, value: Self.cooldownDays, to: latest.date) else { return 0 }
-        return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: cooldownEnd).day ?? 0)
+        AssessmentSchedule.daysUntilDue(lastTaken: latestResult?.date)
     }
 
     /// Fresh battery: `itemsPerDomain` items each for verbal/quantitative/spatial/problem-solving,

@@ -38,6 +38,10 @@ struct PrivacyView: View {
                     body: "Crash reports, and simple counts like \u{201C}a journal entry was saved\u{201D} or \u{201C}a focus session ended\u{201D}, tied to a random ID for this install \u{2014} not to your name, email or Apple ID. Location is not collected."
                 )
                 infoCard(
+                    title: "Practice content",
+                    body: "New reading passages are downloaded from a content server. The request carries nothing you\u{2019}ve written and no identifier of yours, though like any website, the server can see your IP address."
+                )
+                infoCard(
                     title: "iCloud",
                     body: "Your progress syncs through your own private iCloud storage so it survives a new phone. Only you can read it; we have no access."
                 )

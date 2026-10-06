@@ -1,8 +1,8 @@
 import Foundation
 
-// Which of the Focus hub's session-starting cards a session came from — Think First (reason
-// required up front) and Focus Timer (plain duration, no reason) both run through the same
-// FocusSessionStore/FocusSession machinery, just with different entry requirements.
+// New sessions are all `.timer`. `.thinkFirst` is what sessions were tagged before Think First and
+// the Focus Timer became one flow; old saved sessions and history still carry it, and the app
+// treats it exactly like `.timer` (it must stay decodable, so it isn't removed).
 enum FocusSessionKind: String, Codable {
     case thinkFirst
     case timer

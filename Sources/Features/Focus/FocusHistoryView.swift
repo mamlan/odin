@@ -41,12 +41,12 @@ struct FocusHistoryView: View {
                 Circle()
                     .strokeBorder(AppTheme.accentGreen, lineWidth: 1.5)
                     .frame(width: 34, height: 34)
-                Image(systemName: record.kind == .thinkFirst ? "brain.head.profile" : "timer")
+                Image(systemName: "timer")
                     .font(.system(size: 13))
                     .foregroundStyle(AppTheme.accentGreen)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(record.kind == .thinkFirst ? "Think First Session" : "Focus Timer")
+                Text("Focus Session")
                     .scaledFont(size: 14, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("\(record.actualMinutes) min · \(record.completedAt.formatted(date: .abbreviated, time: .shortened))")

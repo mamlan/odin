@@ -1,0 +1,66 @@
+{
+  "id": "rd-028",
+  "title": "The Antikythera Mechanism",
+  "topic": "technology",
+  "difficulty": 5,
+  "text": "In 2005, a team from Cardiff University led by Mike Edmunds used computer X-ray tomography and high resolution scanning to image inside fragments of the crust-encased mechanism and read faint inscriptions that once covered the outer casing. These scans suggest that the mechanism had 35 meshing bronze gears, 30 of which are still visible, enabling it to follow the movements of the Moon and the Sun through the zodiac, to predict eclipses and to model the irregular orbit of the Moon, where the Moon's speed is higher in its perigee than in its apogee. This motion was studied in the 2nd century BC by astronomer Hipparchus of Rhodes, and he may have been consulted in the machine's construction. There is speculation that a portion of the mechanism is missing and it calculated the positions of the five classical planets. The inscriptions were further deciphered in 2016, revealing numbers connected with the synodic cycles of Venus and Saturn.",
+  "source": {
+    "kind": "wikipedia",
+    "title": "Antikythera mechanism (Wikipedia)",
+    "author": "Wikipedia contributors",
+    "url": "https://en.wikipedia.org/wiki/Antikythera_mechanism",
+    "license": "CC BY-SA 4.0",
+    "revisionId": 1377274051,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How sponge divers discovered a shipwreck near a Greek island",
+        "Why an ancient astronomer built a machine in his workshop",
+        "What modern scanning revealed about the design and abilities of an ancient mechanism",
+        "How computers were first used to model the planets"
+      ],
+      "correctIndex": 2,
+      "explanation": "It describes the 2005 and 2016 studies and what they showed about the gears, inscriptions, and what the device could do."
+    },
+    {
+      "skill": "detail",
+      "prompt": "According to the passage, what could the mechanism's gears do?",
+      "choices": [
+        "Track the Sun and Moon, predict eclipses, and model the Moon's orbit",
+        "Tell the time of day by following the shadow of a pointer",
+        "Measure the distance between ships at sea using bronze rods",
+        "Count the days in a year without ever making an error"
+      ],
+      "correctIndex": 0,
+      "explanation": "The third sentence lists following the Sun and Moon through the zodiac, predicting eclipses, and modeling the Moon's irregular orbit."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author mention Hipparchus of Rhodes?",
+      "choices": [
+        "To name the person who found the mechanism in the sea",
+        "To suggest a possible link between the mechanism and known Greek astronomy",
+        "To prove that Hipparchus built the machine himself",
+        "To describe the team that scanned the fragments"
+      ],
+      "correctIndex": 1,
+      "explanation": "Hipparchus studied the Moon's uneven motion, and the passage says he may have been consulted in the machine's construction."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement is best supported by the passage?",
+      "choices": [
+        "The mechanism was complete when it was recovered from the sea.",
+        "All the inscriptions were deciphered by the first scientists to see them.",
+        "The mechanism calculated the positions of every planet.",
+        "Some inscriptions on the casing could be read only after modern imaging."
+      ],
+      "correctIndex": 3,
+      "explanation": "The 2005 scans let the team read faint inscriptions, and the 2016 work deciphered more, while planets are described only as speculation."
+    }
+  ]
+}

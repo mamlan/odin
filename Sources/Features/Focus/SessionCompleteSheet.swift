@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Optional, unlike LogAIUseSheet's hypothesis field — the session already happened and already
+// Optional, unlike the reflection flow's required prompts — the session already happened and already
 // paid its XP regardless of whether this gets filled in. Reuses ActivityStore.logManualSolve
 // rather than a new data path, so a reflection here shows up everywhere manual work already does
 // (the timeline, the heatmap, skill levels, retrieval review).
@@ -15,9 +15,9 @@ struct SessionCompleteSheet: View {
 
     private enum AccessState { case notRequested, opened, failed }
 
-    // Finishing a Think First session — all of it — earns the chance to open the AI apps.
+    // Finishing a whole session — not stopping early — earns the chance to open the AI apps.
     private var earnedAccess: Bool {
-        record.kind == .thinkFirst && record.wasFullyCompleted && appBlockingService.isAuthorized && appBlockingService.hasSelection
+        record.wasFullyCompleted && appBlockingService.isAuthorized && appBlockingService.hasSelection
     }
 
     var body: some View {

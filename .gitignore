@@ -26,3 +26,6 @@ Config/Secrets.xcconfig
 *.pem
 .env
 .env.*
+
+# Built content packs (regenerate with: python3 content/tools/build.py)
+content/dist/

@@ -178,7 +178,7 @@ final class AppBlockingService: ObservableObject {
 
     // MARK: Focus sessions
 
-    /// A focus session (Deep Work or Think First) blocks the AI apps until it ends, and nothing can
+    /// A focus session blocks the AI apps until it ends, and nothing can
     /// open them in the meantime — it also closes any access window that was open.
     func beginFocusSession(until end: Date) {
         BlockingState.setFocusSessionEnd(end)
@@ -237,15 +237,6 @@ final class AppBlockingService: ObservableObject {
     var accessWindowEnd: Date? {
         guard let end = BlockingState.accessWindowEnd, end > Date() else { return nil }
         return end
-    }
-
-    /// An override grants extra budget for the rest of today and opens the apps for a window.
-    func extendForOverride(extraMinutes: Int) {
-        let today = AppBlockingConstants.todayKey()
-        let currentBudget = BlockingState.monitoredMinutesToday(day: today) ?? 0
-        BlockingState.setShieldActiveToday(false, day: today)
-        startMonitoring(dailyLimitMinutes: currentBudget + extraMinutes)
-        grantAccessWindow()
     }
 
     private func applyShield() {

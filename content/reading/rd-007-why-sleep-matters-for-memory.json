@@ -1,0 +1,63 @@
+{
+  "id": "rd-007",
+  "title": "Why Sleep Matters for Memory",
+  "topic": "health",
+  "difficulty": 2,
+  "text": "Many students believe that staying up all night to study is the best way to prepare for an exam. Sleep research suggests the opposite. While you sleep, your brain is not simply resting. It replays recent experiences and strengthens the connections that matter, a process scientists call memory consolidation.\n\nIn one well-known type of experiment, volunteers learn a list of word pairs or a new skill, such as tapping a sequence of keys. Some are then allowed to sleep, while others stay awake for the same length of time. When tested later, the people who slept usually remember more and perform the skill better. Sleep also appears to help the brain sort out which information is important to keep and which can fade.\n\nResearchers still do not fully understand how consolidation works, and results can vary from person to person. Sleep is also not a substitute for study, since a brain cannot strengthen memories that were never formed. But the evidence is strong enough that many scientists recommend a regular night's sleep after learning something new.",
+  "source": {
+    "kind": "original",
+    "title": "Why Sleep Matters for Memory",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the main idea of the passage?",
+      "choices": [
+        "Students who study at night always remember more than students who study by day.",
+        "Sleep helps the brain strengthen new memories, so all-night studying is a poor strategy.",
+        "Scientists have fully explained how the brain stores memories during sleep.",
+        "Learning a new skill is impossible without a full night's rest."
+      ],
+      "correctIndex": 1,
+      "explanation": "The passage argues, from experiments, that sleep consolidates memories and that cramming through the night works against that."
+    },
+    {
+      "skill": "detail",
+      "prompt": "In the experiments described, which group usually did better on later tests?",
+      "choices": [
+        "The volunteers who stayed awake and kept practicing",
+        "The volunteers who learned the shortest list",
+        "The volunteers who were tested immediately",
+        "The volunteers who were allowed to sleep"
+      ],
+      "correctIndex": 3,
+      "explanation": "The second paragraph says the people who slept usually remembered more and performed the skill better."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Which statement would the author most likely agree with?",
+      "choices": [
+        "Sleeping after studying helps only if you have actually studied.",
+        "Sleep can replace studying for a student who is short of time.",
+        "Memory consolidation works in the same way for every person.",
+        "Staying awake longer always makes new information fade faster."
+      ],
+      "correctIndex": 0,
+      "explanation": "The author says sleep is not a substitute for study because a brain cannot strengthen memories that were never formed."
+    },
+    {
+      "skill": "purpose",
+      "prompt": "Why does the author include the cautions in the last paragraph?",
+      "choices": [
+        "To suggest that the research results cannot be trusted",
+        "To encourage readers to study less than they do now",
+        "To make clear what the evidence does and does not show",
+        "To describe a new experiment that is planned for next year"
+      ],
+      "correctIndex": 2,
+      "explanation": "The author notes limits (not fully understood, varies by person, no substitute for study) before still recommending sleep."
+    }
+  ]
+}

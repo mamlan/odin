@@ -1,0 +1,66 @@
+{
+  "id": "rd-030",
+  "title": "Tardigrades",
+  "topic": "nature",
+  "difficulty": 2,
+  "text": "Tardigrades can be found in many habitats: in moss, freshwater, the Himalayas, and the ocean. They are one of the few animals that can be found on the highest mountains and the deepest seas. About 83% of the known species live on land, the other 17% live in water.\n\nIn 2007, scientists discovered that some Tardigrades were able to survive 10 days in outer space. This meant living in a vacuum with severe radiation.\n\nTardigrades can survive more than ten years without water. Tardigrades can survive extreme temperatures. They can live for a few hours in temperatures close to absolute zero and above boiling point. They can survive a few minutes in temperatures as high as 151 °C (304 °F). Some Tardigrades can survive being frozen for over 30 years.",
+  "source": {
+    "kind": "wikipedia",
+    "title": "Tardigrade (Wikipedia, Simple English)",
+    "author": "Wikipedia contributors",
+    "url": "https://simple.wikipedia.org/wiki/Tardigrade",
+    "license": "CC BY-SA 4.0",
+    "revisionId": 10976516,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How scientists first discovered and named the tiny tardigrades",
+        "The wide range of places and extreme conditions tardigrades can survive",
+        "Why tardigrades are the largest animals living in the ocean",
+        "How tardigrades reproduce when they are living in outer space"
+      ],
+      "correctIndex": 1,
+      "explanation": "It lists where tardigrades live and the extremes of space, dryness, heat, and cold that some can survive."
+    },
+    {
+      "skill": "detail",
+      "prompt": "About what share of known tardigrade species live on land?",
+      "choices": [
+        "About 83 percent",
+        "About 17 percent",
+        "About half",
+        "About 99 percent"
+      ],
+      "correctIndex": 0,
+      "explanation": "The first paragraph says 83% of known species live on land and 17% live in water."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What can be concluded from the fact that tardigrades live on the highest mountains and the deepest seas?",
+      "choices": [
+        "They are the only animals that can climb mountains.",
+        "They must travel long distances every year.",
+        "They can live in a very wide range of environments.",
+        "They are unable to survive on flat land."
+      ],
+      "correctIndex": 2,
+      "explanation": "Living at both extremes means tardigrades live in many different kinds of places."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the first paragraph, \"habitats\" most nearly means",
+      "choices": [
+        "foods that animals prefer to eat",
+        "groups of animals of the same kind",
+        "the ages at which animals mature",
+        "natural places where animals live"
+      ],
+      "correctIndex": 3,
+      "explanation": "The paragraph lists moss, freshwater, the Himalayas, and the ocean as places where tardigrades are found."
+    }
+  ]
+}

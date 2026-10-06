@@ -1,10 +1,11 @@
 import SwiftUI
 
-// Deep Work, with the length and kind of work chosen up front — a plain duration timer, no
-// reason-for-AI gate (unlike Think First, this isn't about getting AI access, just uninterrupted
-// work time). The AI apps stay blocked until it ends. Runs through the same
-// FocusSessionStore/FocusSession machinery with kind: .timer and a fixed neutral FocusReason,
-// since the model always carries one but this flow has no real use for it.
+// The one focus session: pick a length and what you're working on or stuck on, and your AI apps
+// stay blocked until the timer ends. Finish the whole thing and, if you still need AI, you can open
+// the apps for a short window (SessionCompleteSheet) — you gave it a real try first. The same
+// session can be started in one tap from the Focus tab's Deep Work card. It runs through
+// FocusSessionStore/FocusSession with kind: .timer and a neutral FocusReason, since the model
+// always carries one but this flow has no use for it.
 struct FocusTimerView: View {
     @EnvironmentObject private var usageStore: UsageStore
     @EnvironmentObject private var activityStore: ActivityStore
@@ -19,8 +20,6 @@ struct FocusTimerView: View {
     @State private var selectedCategory: ActivityCategory?
     @State private var completedSession: FocusSessionRecord?
     @State private var isVisible = false
-
-    private static let presets = [15, 25, 45, 60]
 
     private var activeSession: FocusSession? {
         guard let session = focusSessionStore.activeSession, focusSessionStore.isActive, session.kind == .timer else { return nil }
@@ -101,8 +100,8 @@ struct FocusTimerView: View {
                     .font(.screenTitle)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text(aiAppsAreSetUp
-                     ? "Pick a length and work without distractions. Your AI apps stay blocked until the timer ends."
-                     : "Pick a length and work without distractions \u{2014} no reason needed, just time.")
+                     ? "Pick a length and work without distractions. Your AI apps stay blocked until the timer ends \u{2014} finish, and you can open them for about \(AIAccessGate.accessWindowMinutes) minutes if you still need them."
+                     : "Pick a length and work without distractions.")
                     .font(.appBody)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -113,7 +112,7 @@ struct FocusTimerView: View {
                     .font(.statLabel)
                     .foregroundStyle(AppTheme.textSecondary)
                 HStack(spacing: 8) {
-                    ForEach(Self.presets, id: \.self) { minutes in
+                    ForEach(FocusSessionActions.durationChoices, id: \.self) { minutes in
                         Button {
                             selectedDuration = minutes
                         } label: {
@@ -134,7 +133,7 @@ struct FocusTimerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("What kind of work? (optional)")
+                Text("What are you working on or stuck on? (optional)")
                     .font(.statLabel)
                     .foregroundStyle(AppTheme.textSecondary)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -183,9 +182,10 @@ struct FocusTimerView: View {
                 .foregroundStyle(AppTheme.textPrimary)
 
             if aiAppsAreSetUp {
-                Text("Your AI apps are blocked until the timer ends.")
+                Text("Your AI apps are blocked until the timer ends. Finish and you can open them for about \(AIAccessGate.accessWindowMinutes) minutes.")
                     .font(.appCaption)
                     .foregroundStyle(AppTheme.textSecondary)
+                    .multilineTextAlignment(.center)
             }
         }
         .frame(maxWidth: .infinity)

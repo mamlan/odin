@@ -1,0 +1,63 @@
+{
+  "id": "rd-023",
+  "title": "How Vaccines Train the Immune System",
+  "topic": "health",
+  "difficulty": 3,
+  "text": "The first time your body meets a germ, the immune system needs days to work out how to fight it. During that time, you can become seriously ill. After the infection, however, the immune system keeps memory cells, specialized white blood cells that remember the invader and can respond within hours the next time. A vaccine is a safe way of creating that memory without the disease.\n\nVaccines do this by showing the immune system something that looks like the germ but cannot cause the illness. Some use a weakened or inactivated form of the germ. Others use just a harmless piece of it, or, as with mRNA vaccines, a set of instructions that lets the body's own cells briefly make a harmless piece so the immune system can learn to recognize it.\n\nVaccination protects the individual, and it can also protect others. When enough people in a community are immune, an infection has difficulty finding new people to spread to, which shields those who cannot be vaccinated, such as newborns. This community protection is known as herd immunity, and the level of immunity needed to achieve it varies from disease to disease.",
+  "source": {
+    "kind": "original",
+    "title": "How Vaccines Train the Immune System",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "What is the passage mainly about?",
+      "choices": [
+        "How vaccines create immune memory and can protect a whole community",
+        "Why some people become more seriously ill than others",
+        "How doctors choose the best time to give a vaccine",
+        "Which germs cause the most dangerous infections"
+      ],
+      "correctIndex": 0,
+      "explanation": "It explains the immune system's memory, how vaccines build it, and how widespread immunity protects others."
+    },
+    {
+      "skill": "detail",
+      "prompt": "What do memory cells allow the body to do?",
+      "choices": [
+        "Make the body immune to every kind of germ",
+        "Prevent the body from ever becoming infected",
+        "Turn harmless pieces of a germ into instructions",
+        "Respond much faster to a germ it has met before"
+      ],
+      "correctIndex": 3,
+      "explanation": "The first paragraph says memory cells remember the invader and can respond within hours the next time."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why might herd immunity protect a newborn who cannot be vaccinated?",
+      "choices": [
+        "The baby's body copies the immune cells of its neighbors.",
+        "The vaccine travels through the air to unprotected people.",
+        "Immune people nearby make it harder for the infection to reach the baby.",
+        "Newborns are naturally immune to every germ."
+      ],
+      "correctIndex": 2,
+      "explanation": "The last paragraph says that when enough people are immune, an infection struggles to spread, which shields those who cannot be vaccinated."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the second paragraph, \"inactivated\" most nearly means",
+      "choices": [
+        "newly discovered by scientists",
+        "no longer able to cause disease",
+        "made stronger than before",
+        "stored for later use"
+      ],
+      "correctIndex": 1,
+      "explanation": "A weakened or inactivated germ can teach the immune system without making a person ill."
+    }
+  ]
+}

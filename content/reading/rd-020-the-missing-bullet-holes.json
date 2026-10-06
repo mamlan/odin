@@ -1,0 +1,63 @@
+{
+  "id": "rd-020",
+  "title": "The Missing Bullet Holes",
+  "topic": "science",
+  "difficulty": 4,
+  "text": "During the Second World War, the U.S. military wanted to protect its bombers better. Engineers examined planes that returned from missions and mapped where they had been hit by enemy fire. The bullet holes clustered on the wings, the tail, and the body, so the natural proposal was to add armor to those areas.\n\nThe statistician Abraham Wald, who was advising the military, saw a flaw. The planes the engineers examined were the ones that had survived. Aircraft hit in other places, such as the engines, had presumably not made it back, so they were absent from the sample. According to the often-told version of the story, Wald recommended armoring the places where the returning planes were not hit, because damage there seemed to be the kind a plane could not survive.\n\nThis error is now called survivorship bias: drawing conclusions only from the cases that survived a selection process, while ignoring the ones that dropped out. It appears in business advice drawn from successful companies and in claims about habits of famous people. The lesson is to ask what is missing from the data before deciding what it shows.",
+  "source": {
+    "kind": "original",
+    "title": "The Missing Bullet Holes",
+    "author": "Odin",
+    "license": "Original"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Which statement best expresses the lesson of the passage?",
+      "choices": [
+        "Bombers should be armored evenly across their whole surface.",
+        "Before drawing conclusions, ask what is missing from the data you are studying.",
+        "Engineers are usually less reliable than statisticians.",
+        "Successful companies should never be used as examples."
+      ],
+      "correctIndex": 1,
+      "explanation": "The last paragraph states the lesson directly: ask what is missing from the data before deciding what it shows."
+    },
+    {
+      "skill": "detail",
+      "prompt": "Where did the engineers first propose adding armor?",
+      "choices": [
+        "Where the returning planes had been hit",
+        "Around the engines of every plane",
+        "Only on the wings of the bombers",
+        "In the places with the fewest bullet holes"
+      ],
+      "correctIndex": 0,
+      "explanation": "The first paragraph says the natural proposal was to armor the areas that showed bullet holes."
+    },
+    {
+      "skill": "inference",
+      "prompt": "Why were hits to the engines missing from the engineers' data?",
+      "choices": [
+        "Enemy fire rarely struck the engines of the planes.",
+        "The engines were repaired before engineers could inspect them.",
+        "Engineers counted only damage to the wings and tail.",
+        "Planes hit there probably did not make it back to be examined."
+      ],
+      "correctIndex": 3,
+      "explanation": "The second paragraph says aircraft hit in other places had presumably not made it back, so they were absent from the sample."
+    },
+    {
+      "skill": "structure",
+      "prompt": "The phrase \"often-told version\" suggests that",
+      "choices": [
+        "the story has been proved false by recent research",
+        "Wald told the story to the military himself",
+        "some details of the story may have been embellished over time",
+        "the story is only told in business books"
+      ],
+      "correctIndex": 2,
+      "explanation": "The author hedges, signaling that the popular telling may not match every historical detail."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "rd-034",
+  "title": "Why I Went to the Woods",
+  "topic": "philosophy",
+  "difficulty": 5,
+  "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary. I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life, to cut a broad swath and shave close, to drive life into a corner, and reduce it to its lowest terms, and, if it proved to be mean, why then to get the whole and genuine meanness of it, and publish its meanness to the world; or if it were sublime, to know it by experience, and be able to give a true account of it in my next excursion. For most men, it appears to me, are in a strange uncertainty about it, whether it is of the devil or of God, and have somewhat hastily concluded that it is the chief end of man here to “glorify God and enjoy him forever.”",
+  "source": {
+    "kind": "public_domain",
+    "title": "Walden, and On The Duty Of Civil Disobedience",
+    "author": "Henry David Thoreau",
+    "url": "https://www.gutenberg.org/ebooks/205",
+    "license": "Public domain (US)",
+    "publicationYear": 1854,
+    "retrieved": "2026-10-06"
+  },
+  "questions": [
+    {
+      "skill": "main_idea",
+      "prompt": "Why does Thoreau say he went to the woods?",
+      "choices": [
+        "To escape from the people who had treated him unfairly in town",
+        "To write a book about the plants and animals of the forest",
+        "To live deliberately and learn what life had to teach before he died",
+        "To prove that people can live happily without any possessions"
+      ],
+      "correctIndex": 2,
+      "explanation": "The opening sentence states he wished to live deliberately, face the essential facts of life, and not discover at death that he had not lived."
+    },
+    {
+      "skill": "inference",
+      "prompt": "What does Thoreau suggest about how most people think about life?",
+      "choices": [
+        "They have studied it carefully and reached a firm conclusion.",
+        "They believe that life is meaner than it really is.",
+        "They are unwilling to talk about life with others.",
+        "They are uncertain about it and have settled on an answer too quickly."
+      ],
+      "correctIndex": 3,
+      "explanation": "He says most men are in a strange uncertainty about life and have somewhat hastily concluded what its chief end is."
+    },
+    {
+      "skill": "vocabulary",
+      "prompt": "In the passage, \"sublime\" most nearly means",
+      "choices": [
+        "ordinary and dull",
+        "grand and awe-inspiring",
+        "dangerous and harsh",
+        "short and fleeting"
+      ],
+      "correctIndex": 1,
+      "explanation": "Thoreau contrasts life proving to be mean with life proving to be sublime, which he would know by experience."
+    },
+    {
+      "skill": "tone",
+      "prompt": "Thoreau's tone in the passage is best described as",
+      "choices": [
+        "bold and earnest",
+        "bitter and resentful",
+        "playful and careless",
+        "anxious and doubtful"
+      ],
+      "correctIndex": 0,
+      "explanation": "He speaks with determined, vivid language about wanting to live deep and suck out all the marrow of life."
+    }
+  ]
+}

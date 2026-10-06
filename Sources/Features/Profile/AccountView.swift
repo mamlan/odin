@@ -8,7 +8,12 @@ struct AccountView: View {
     @EnvironmentObject private var journalStore: JournalStore
     @EnvironmentObject private var assessmentStore: AssessmentStore
     @EnvironmentObject private var profile: UserProfileStore
+    @EnvironmentObject private var appBlockingService: AppBlockingService
+    @EnvironmentObject private var sync: CloudSyncService
     @Environment(\.dismiss) private var dismiss
+    @State private var showingAIApps = false
+    @State private var showingNotifications = false
+    @State private var showingSync = false
     @State private var showingResetConfirmation = false
     @State private var showingDemoDataConfirmation = false
 
@@ -29,6 +34,9 @@ struct AccountView: View {
                     )
                 }
                 infoRow(icon: "flame.fill", title: "Current streak", value: "\(usageStore.streak) day\(usageStore.streak == 1 ? "" : "s")")
+
+                SettingsSection(title: "AI apps & reminders", rows: controls)
+                    .padding(.top, 8)
 
                 #if DEBUG
                 Button {
@@ -77,6 +85,9 @@ struct AccountView: View {
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
+        .navigationDestination(isPresented: $showingAIApps) { BlockedAppsView() }
+        .navigationDestination(isPresented: $showingNotifications) { NotificationsSettingsView() }
+        .navigationDestination(isPresented: $showingSync) { SyncStatusView() }
         .confirmationDialog(
             "Reset all progress?",
             isPresented: $showingResetConfirmation,
@@ -111,6 +122,34 @@ struct AccountView: View {
             Text("This replaces your current streak, history, and XP with sample data. This can't be undone — use Reset progress afterward to start fresh.")
         }
         #endif
+    }
+
+    // AI Apps and Notifications live here now. iCloud sync has no row of its own: it just works,
+    // and a row appears below only when it needs the person (signed out, storage full, an error)
+    // so a problem is never hidden.
+    private var controls: [SettingsRowItem] {
+        var rows = [
+            SettingsRowItem(icon: "square.grid.2x2", title: "AI Apps", subtitle: aiAppsSubtitle) {
+                showingAIApps = true
+            },
+            SettingsRowItem(icon: "bell", title: "Notifications", subtitle: "Reminders and alerts") {
+                showingNotifications = true
+            },
+        ]
+        if sync.status.needsAttention {
+            rows.append(SettingsRowItem(icon: sync.status.iconName, title: "iCloud", subtitle: sync.status.summary, subtitleColor: AppTheme.accentYellow) {
+                showingSync = true
+            })
+        }
+        return rows
+    }
+
+    private var aiAppsSubtitle: String {
+        switch appBlockingService.selection.applicationTokens.count {
+        case 0: return "Choose which apps to monitor"
+        case 1: return "1 app being monitored"
+        case let count: return "\(count) apps being monitored"
+        }
     }
 
     private var nameRow: some View {
@@ -201,5 +240,8 @@ struct AccountView: View {
             .environmentObject(JournalStore())
             .environmentObject(AssessmentStore())
             .environmentObject(UserProfileStore())
+            .environmentObject(AppBlockingService())
+            .environmentObject(CloudSyncService())
+            .environmentObject(ReminderStore())
     }
 }

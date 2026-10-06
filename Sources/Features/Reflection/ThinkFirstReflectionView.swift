@@ -5,9 +5,8 @@ import FamilyControls
 // "Think it through" is tapped on the shield (see AppBlockingService.consumePendingReflection /
 // grantAccessWindow). Three short prompts,
 // then a real choice: continue to the app, or decide the third prompt already answered the
-// question. Either branch logs something real — this is the flow LogAIUseSheet's hypothesis
-// field always pointed toward; friction lives here, at the moment of reaching for AI, not
-// deferred and reconciled after the fact.
+// question. Either branch logs something real; friction lives here, at the moment of reaching
+// for AI, not deferred and reconciled after the fact.
 struct ThinkFirstReflectionView: View {
     enum Outcome {
         case continuedToApp(bestGuess: String)

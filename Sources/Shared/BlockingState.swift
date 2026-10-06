@@ -67,7 +67,7 @@ enum BlockingState {
         if let date { AppGroup.defaults.set(date.timeIntervalSince1970, forKey: key) } else { AppGroup.defaults.removeObject(forKey: key) }
     }
 
-    /// While a Deep Work / Think First session runs, the AI apps are blocked and nothing opens them.
+    /// While a focus session runs, the AI apps are blocked and nothing opens them.
     static func setFocusSessionEnd(_ date: Date?) { set(date, forKey: focusSessionEndKey) }
 
     /// Set after the person thinks it through: the apps are open until then.

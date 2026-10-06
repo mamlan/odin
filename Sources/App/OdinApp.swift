@@ -19,6 +19,8 @@ struct OdinApp: App {
     @StateObject private var focusScheduleStore = FocusScheduleStore()
     @StateObject private var cloudSyncService = CloudSyncService()
     @StateObject private var reminderStore = ReminderStore()
+    @StateObject private var contentService = ContentService()
+    @StateObject private var readingProgress = ReadingProgress()
 
     init() {
         Analytics.start()
@@ -45,6 +47,8 @@ struct OdinApp: App {
                 .environmentObject(focusScheduleStore)
                 .environmentObject(cloudSyncService)
                 .environmentObject(reminderStore)
+                .environmentObject(contentService)
+                .environmentObject(readingProgress)
                 .preferredColorScheme(.dark)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 // Full rollout per the approved CloudKit plan — every store registers its
@@ -53,6 +57,7 @@ struct OdinApp: App {
                 // state) register once per record type against the same adapter instance.
                 .task {
                     NotificationRouter.shared.attach(tabRouter)
+                    await contentService.refreshIfNeeded()
                     cloudSyncService.register(journalStore, recordType: JournalEntry.cloudRecordType)
                     journalStore.cloudSync = cloudSyncService
 

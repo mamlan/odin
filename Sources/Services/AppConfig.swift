@@ -12,6 +12,12 @@ enum AppConfig {
     static var postHogProjectToken: String? { string("PostHogProjectToken") }
     static var postHogHost: String? { string("PostHogHost") }
     static var supportEmail: String? { string("SupportEmail") }
+    /// Where the practice-content packs are hosted (see content/README.md). Unset = bundled set only.
+    static var contentBaseURL: URL? {
+        guard var value = string("ContentBaseURL") else { return nil }
+        if !value.hasSuffix("/") { value += "/" }
+        return URL(string: value)
+    }
     static var privacyPolicyURL: URL? { string("PrivacyPolicyURL").flatMap(URL.init(string:)) }
     static var termsURL: URL? { string("TermsURL").flatMap(URL.init(string:)) }
 
