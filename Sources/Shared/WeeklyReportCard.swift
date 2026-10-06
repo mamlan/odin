@@ -33,15 +33,15 @@ struct WeeklyReportCard: View {
     private func statLine(prefix: String, highlight: String, suffix: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(prefix)
-                .font(.system(size: 12))
+                .scaledFont(size: 12)
                 .foregroundStyle(AppTheme.textSecondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(highlight)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .scaledFont(size: 22, weight: .bold, design: .rounded)
                     .foregroundStyle(AppTheme.accentGreen)
                 if !suffix.isEmpty {
                     Text(suffix)
-                        .font(.system(size: 12))
+                        .scaledFont(size: 12)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
             }

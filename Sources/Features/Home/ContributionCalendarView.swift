@@ -83,7 +83,7 @@ struct ContributionCalendarView: View {
                 .fill(color)
                 .frame(width: 8, height: 8)
             Text(label)
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(AppTheme.textTertiary)
         }
     }

@@ -47,7 +47,7 @@ struct AppBreakdownCard: View {
                         .foregroundStyle(AppTheme.textPrimary)
                     Spacer()
                     Text("\(count)")
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
 

@@ -34,7 +34,7 @@ struct CategoryHeatmapCard: View {
     private func row(category: ActivityCategory, count: Int) -> some View {
         HStack(spacing: 10) {
             Text(category.rawValue)
-                .font(.system(size: 12))
+                .scaledFont(size: 12)
                 .foregroundStyle(AppTheme.textPrimary)
                 .frame(width: 84, alignment: .leading)
 
@@ -50,7 +50,7 @@ struct CategoryHeatmapCard: View {
             .frame(height: 14)
 
             Text("\(count)")
-                .font(.system(size: 11, weight: .semibold))
+                .scaledFont(size: 11, weight: .semibold)
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(width: 20, alignment: .trailing)
         }

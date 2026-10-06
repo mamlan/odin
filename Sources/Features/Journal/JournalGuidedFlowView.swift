@@ -64,7 +64,7 @@ struct JournalGuidedFlowView: View {
                         }
 
                     Text("\(answers[stepIndex].count)/500")
-                        .font(.system(size: 10))
+                        .scaledFont(size: 10)
                         .foregroundStyle(AppTheme.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }

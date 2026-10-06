@@ -159,7 +159,7 @@ struct ProfileView: View {
                 avatar
                 VStack(alignment: .leading, spacing: 4) {
                     Text(displayName)
-                        .font(.system(size: 21, weight: .semibold))
+                        .scaledFont(size: 21, weight: .semibold)
                         .foregroundStyle(AppTheme.textPrimary)
                         .lineLimit(1)
                     Text("Building better thinking habits.")
@@ -175,6 +175,8 @@ struct ProfileView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens your account")
     }
 
     private var avatar: some View {
@@ -189,11 +191,12 @@ struct ProfileView: View {
                     .foregroundStyle(AppTheme.accentGreen)
             } else {
                 Text(initials)
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .scaledFont(size: 26, weight: .semibold, design: .rounded)
                     .foregroundStyle(AppTheme.accentGreen)
             }
         }
         .frame(width: 68, height: 68)
+        .accessibilityHidden(true)
     }
 
     private var displayName: String {
@@ -262,7 +265,7 @@ struct ProfileView: View {
     private func section(_ title: String, rows: [Row]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .medium))
+                .scaledFont(size: 12, weight: .medium)
                 .tracking(1.2)
                 .foregroundStyle(AppTheme.textSecondary)
                 .padding(.leading, 4)
@@ -292,9 +295,10 @@ struct ProfileView: View {
                     .font(.system(size: 20, weight: .light))
                     .foregroundStyle(AppTheme.accentGreen)
                     .frame(width: 30)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title)
-                        .font(.system(size: 16, weight: .medium))
+                        .scaledFont(size: 16, weight: .medium)
                         .foregroundStyle(AppTheme.textPrimary)
                     Text(item.subtitle)
                         .font(.appCaption)
@@ -304,6 +308,7 @@ struct ProfileView: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(AppTheme.textTertiary)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

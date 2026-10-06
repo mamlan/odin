@@ -105,7 +105,7 @@ struct JournalView: View {
                     .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
                 Text(entry.createdAt.formatted(date: .abbreviated, time: .omitted))
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textTertiary)
                 Text(entry.body)
                     .font(.appCaption)

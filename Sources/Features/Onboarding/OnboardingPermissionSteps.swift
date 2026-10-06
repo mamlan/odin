@@ -22,12 +22,12 @@ struct OnboardingScreenTimeStep: View {
 
             if denied {
                 Text("Screen Time access wasn\u{2019}t granted. You can turn it on later in Settings \u{2192} Screen Time, or from the Focus tab.")
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(AppTheme.accentYellow)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Think only checks whether you\u{2019}ve reached your limit. It never sees what you do inside an app.")
-                    .font(.system(size: 12))
+                    .scaledFont(size: 12)
                     .foregroundStyle(AppTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -126,7 +126,7 @@ struct OnboardingNotificationsStep: View {
                             .frame(width: 24, height: 24)
                             .overlay(
                                 Text("1")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .scaledFont(size: 13, weight: .bold)
                                     .foregroundStyle(AppTheme.onAccentGreen)
                             )
                             .offset(x: 11, y: -9)
@@ -174,7 +174,7 @@ struct OnboardingPromptStep: View {
                 HStack(alignment: .center, spacing: 12) {
                     OnboardingIconTile(systemName: icon, isSelected: true, size: 38)
                     Text(question)
-                        .font(.system(size: 15, weight: .medium))
+                        .scaledFont(size: 15, weight: .medium)
                         .foregroundStyle(AppTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -183,7 +183,7 @@ struct OnboardingPromptStep: View {
                     Image(systemName: remaining == 0 ? "checkmark.circle" : "circle.dashed")
                         .font(.system(size: 12))
                     Text(remaining == 0 ? "Ready to continue" : "At least \(minimumLength) characters \u{2014} \(remaining) to go")
-                        .font(.system(size: 12))
+                        .scaledFont(size: 12)
                 }
                 .foregroundStyle(remaining == 0 ? AppTheme.accentGreen : AppTheme.textTertiary)
                 .animation(.easeOut(duration: 0.15), value: remaining == 0)
@@ -232,14 +232,14 @@ struct OnboardingCompletionStep: View {
             .accessibilityHidden(true)
 
             Text("You just did something important.")
-                .font(.system(size: 28, weight: .semibold))
+                .scaledFont(size: 28, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .onboardingReveal(delay: 0.25)
 
             Text("You formed your own thought before asking for an answer.")
-                .font(.system(size: 15))
+                .scaledFont(size: 15)
                 .foregroundStyle(AppTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -248,7 +248,7 @@ struct OnboardingCompletionStep: View {
             HStack(spacing: 12) {
                 OnboardingIconTile(systemName: "chart.line.uptrend.xyaxis", isSelected: true, size: 34)
                 Text("That\u{2019}s the first step to stronger, independent thinking.")
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(AppTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -304,10 +304,10 @@ struct OnboardingFinalStep: View {
 
             VStack(spacing: 8) {
                 Text("You\u{2019}re all set!")
-                    .font(.system(size: 28, weight: .semibold))
+                    .scaledFont(size: 28, weight: .semibold)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("Small changes lead to big improvements.")
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -320,7 +320,7 @@ struct OnboardingFinalStep: View {
                             .font(.system(size: 17, weight: .light))
                             .foregroundStyle(item.done ? AppTheme.accentGreen : Color.white.opacity(0.22))
                         Text(item.title)
-                            .font(.system(size: 14))
+                            .scaledFont(size: 14)
                             .foregroundStyle(item.done ? AppTheme.textPrimary : AppTheme.textTertiary)
                         Spacer(minLength: 0)
                     }
@@ -363,10 +363,10 @@ struct OnboardingFinalStep: View {
                 .font(.system(size: 17, weight: .light))
                 .foregroundStyle(AppTheme.accentGreen)
             Text(name)
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(size: 13, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
             Text(detail)
-                .font(.system(size: 10.5))
+                .scaledFont(size: 10.5)
                 .foregroundStyle(AppTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

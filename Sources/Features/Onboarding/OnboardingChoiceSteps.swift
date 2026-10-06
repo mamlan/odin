@@ -213,7 +213,7 @@ struct OnboardingFocusStep: View {
         VStack(spacing: 8) {
             HStack {
                 Text("From")
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(AppTheme.textSecondary)
                 Spacer()
                 DatePicker("", selection: $customStart, displayedComponents: .hourAndMinute)
@@ -222,7 +222,7 @@ struct OnboardingFocusStep: View {
             }
             HStack {
                 Text("To")
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(AppTheme.textSecondary)
                 Spacer()
                 DatePicker("", selection: $customEnd, displayedComponents: .hourAndMinute)
@@ -230,7 +230,7 @@ struct OnboardingFocusStep: View {
                     .tint(AppTheme.accentGreen)
             }
             Text(customIsInvalid ? "End time needs to be after the start time." : "Applies every day. Pick specific days later in Focus.")
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(customIsInvalid ? AppTheme.accentYellow : AppTheme.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -264,7 +264,7 @@ struct OnboardingGoalStep: View {
                         goalChosen = true
                     } label: {
                         Text(AccountView.goalLabel(minutes))
-                            .font(.system(size: 16, weight: selected ? .semibold : .regular))
+                            .scaledFont(size: 16, weight: selected ? .semibold : .regular)
                             .foregroundStyle(selected ? AppTheme.accentGreen : AppTheme.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity)
                             .background(selected ? AppTheme.surfaceGreenTinted : AppTheme.surfaceElevated)

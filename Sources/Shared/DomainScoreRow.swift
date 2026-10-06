@@ -18,7 +18,7 @@ struct DomainScoreRow: View {
                     .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("\(Int(score))%")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .scaledFont(size: 14, weight: .bold, design: .rounded)
                     .foregroundStyle(AppTheme.textPrimary)
             }
             GeometryReader { geometry in

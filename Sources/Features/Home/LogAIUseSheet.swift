@@ -128,7 +128,7 @@ struct LogAIUseSheet: View {
                 }
 
             Text("\(hypothesis.count)/\(Self.hypothesisCharacterLimit)")
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(AppTheme.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }

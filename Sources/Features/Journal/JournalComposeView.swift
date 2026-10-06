@@ -47,7 +47,7 @@ struct JournalComposeView: View {
                                 }
                             }
                         Text("\(body_.count)/\(Self.characterLimit)")
-                            .font(.system(size: 10))
+                            .scaledFont(size: 10)
                             .foregroundStyle(AppTheme.textTertiary)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }

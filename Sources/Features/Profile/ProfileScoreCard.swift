@@ -20,10 +20,37 @@ struct ProfileScoreCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // One sentence instead of a dozen separate numbers and arrows.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenSummary)
+            .accessibilityHint("Opens your progress")
 
             assessmentButton
         }
         .cardStyle(greenTinted: true)
+    }
+
+    // MARK: Spoken summary (VoiceOver)
+
+    private var spokenSummary: String {
+        func change(_ delta: Int?) -> String {
+            guard let delta, delta != 0 else { return "" }
+            return ", \(delta > 0 ? "up" : "down") \(abs(delta))"
+        }
+        func part(_ name: String, _ measure: ProfileMetrics.Measure, higherIsBetter: Bool = true) -> String {
+            guard let value = measure.value else { return "\(name): no data yet" }
+            return "\(name) \(value)\(change(measure.delta))"
+        }
+        let score = metrics.thinkingScore
+        let headline = score.value.map { "Thinking score \($0)\(change(score.delta))\(score.delta != nil ? " this month" : "")" }
+            ?? "Thinking score: no data yet"
+        return [
+            headline,
+            part("Reasoning", metrics.reasoning),
+            part("Reflection", metrics.reflection),
+            part("Focus", metrics.focus),
+            part("AI Dependence", metrics.aiDependence) + (metrics.aiDependence.value != nil ? ", lower is better" : ""),
+        ].joined(separator: ". ")
     }
 
     // MARK: Score + trend
@@ -32,7 +59,7 @@ struct ProfileScoreCard: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("THINKING SCORE")
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(size: 12, weight: .semibold)
                     .tracking(1.4)
                     .foregroundStyle(AppTheme.accentGreen)
                 HStack(alignment: .center, spacing: 12) {
@@ -59,14 +86,14 @@ struct ProfileScoreCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 if delta == 0 {
                     Text("No change")
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(AppTheme.textSecondary)
                 } else {
                     HStack(spacing: 3) {
                         Image(systemName: delta > 0 ? "arrow.up" : "arrow.down")
                             .font(.system(size: 11, weight: .bold))
                         Text("\(abs(delta))")
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(size: 15, weight: .semibold)
                     }
                     .foregroundStyle(delta > 0 ? AppTheme.accentGreen : AppTheme.accentYellow)
                 }
@@ -109,12 +136,12 @@ struct ProfileScoreCard: View {
     private func subScore(_ title: String, _ measure: ProfileMetrics.Measure, higherIsBetter: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(AppTheme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(measure.value.map(String.init) ?? "\u{2013}")
-                .font(.system(size: 22, weight: .semibold))
+                .scaledFont(size: 22, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
             delta(measure.delta, higherIsBetter: higherIsBetter)
         }
@@ -130,12 +157,12 @@ struct ProfileScoreCard: View {
                 Image(systemName: delta > 0 ? "arrow.up" : "arrow.down")
                     .font(.system(size: 9, weight: .bold))
                 Text("\(abs(delta))")
-                    .font(.system(size: 12, weight: .medium))
+                    .scaledFont(size: 12, weight: .medium)
             }
             .foregroundStyle(improved ? AppTheme.accentGreen : AppTheme.textSecondary)
         } else {
             // Keeps the columns the same height whether or not there's a change to show.
-            Text(" ").font(.system(size: 12))
+            Text(" ").scaledFont(size: 12)
         }
     }
 
@@ -148,13 +175,15 @@ struct ProfileScoreCard: View {
                     .font(.system(size: 18, weight: .light))
                     .foregroundStyle(AppTheme.accentGreen)
                     .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text(assessmentTitle)
-                    .font(.system(size: 15, weight: .medium))
+                    .scaledFont(size: 15, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(AppTheme.accentGreen)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 14)

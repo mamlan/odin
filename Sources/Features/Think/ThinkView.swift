@@ -59,10 +59,10 @@ struct ThinkView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Think")
-                    .font(.system(size: 34, weight: .bold))
+                    .scaledFont(size: 34, weight: .bold)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("Give your thoughts some space")
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
@@ -72,11 +72,11 @@ struct ThinkView: View {
                         .font(.system(size: 18, weight: .light))
                         .foregroundStyle(AppTheme.accentGreen)
                     Text("\(puzzleStore.streak)")
-                        .font(.system(size: 22, weight: .regular))
+                        .scaledFont(size: 22, weight: .regular)
                         .foregroundStyle(AppTheme.textPrimary)
                 }
                 Text("day streak")
-                    .font(.system(size: 12))
+                    .scaledFont(size: 12)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(.top, 6)
@@ -106,11 +106,11 @@ struct ThinkView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if let latestEntry {
                             Text(latestEntry.title)
-                                .font(.system(size: 22, weight: .semibold))
+                                .scaledFont(size: 22, weight: .semibold)
                                 .foregroundStyle(AppTheme.textPrimary)
                                 .lineLimit(1)
                             Text(latestEntry.body)
-                                .font(.system(size: 15))
+                                .scaledFont(size: 15)
                                 .foregroundStyle(AppTheme.textSecondary)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -118,10 +118,10 @@ struct ThinkView: View {
                                 .padding(.top, 4)
                         } else {
                             Text("Start today's entry")
-                                .font(.system(size: 22, weight: .semibold))
+                                .scaledFont(size: 22, weight: .semibold)
                                 .foregroundStyle(AppTheme.textPrimary)
                             Text("Reflect on what you solved today, what challenged you, and what you learned.")
-                                .font(.system(size: 15))
+                                .scaledFont(size: 15)
                                 .foregroundStyle(AppTheme.textSecondary)
                                 .lineLimit(3)
                                 .multilineTextAlignment(.leading)
@@ -158,7 +158,7 @@ struct ThinkView: View {
             Image(systemName: "calendar")
             Text(relativeDay(entry.createdAt))
         }
-        .font(.system(size: 13))
+        .scaledFont(size: 13)
         .foregroundStyle(AppTheme.textSecondary)
     }
 
@@ -242,11 +242,11 @@ struct ThinkView: View {
             VStack(alignment: .leading, spacing: 6) {
                 sectionLabel(label)
                 Text(title)
-                    .font(.system(size: 19, weight: .medium))
+                    .scaledFont(size: 19, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                     .multilineTextAlignment(.leading)
                 Text(detail)
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
                     .lineLimit(detailLines)
                     .multilineTextAlignment(.leading)
@@ -310,13 +310,13 @@ struct ThinkView: View {
                     .font(.system(size: 20, weight: .light))
                     .foregroundStyle(AppTheme.accentGreen)
                 Text(value)
-                    .font(.system(size: 20, weight: .medium))
+                    .scaledFont(size: 20, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Text(label)
-                .font(.system(size: 12))
+                .scaledFont(size: 12)
                 .foregroundStyle(AppTheme.textSecondary)
                 .lineLimit(2)
         }
@@ -352,10 +352,10 @@ struct ThinkView: View {
                     .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 17, weight: .medium))
+                        .scaledFont(size: 17, weight: .medium)
                         .foregroundStyle(AppTheme.textPrimary)
                     Text(description)
-                        .font(.system(size: 14))
+                        .scaledFont(size: 14)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
                 Spacer()
@@ -371,7 +371,7 @@ struct ThinkView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .scaledFont(size: 12, weight: .semibold)
             .tracking(2.4)
             .foregroundStyle(AppTheme.accentGreen)
     }

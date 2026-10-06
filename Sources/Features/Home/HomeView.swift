@@ -144,9 +144,11 @@ struct HomeView: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 18))
                     .foregroundStyle(AppTheme.textSecondary)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Profile and settings")
         }
     }
 
@@ -206,7 +208,7 @@ struct HomeView: View {
                 Text(limitReached
                      ? "Limit reached. Resets at midnight."
                      : "\(usageStore.usage.count) of \(usageStore.effectiveLimit) messages used today")
-                    .font(.system(size: 10))
+                    .scaledFont(size: 10)
                     .foregroundStyle(AppTheme.textTertiary)
             }
         }
@@ -251,11 +253,14 @@ struct HomeView: View {
                  : done == 0
                     ? "A focus session in the Focus tab counts toward it."
                     : "\(goal - done) more min to reach today\u{2019}s goal.")
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(AppTheme.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Daily thinking goal")
+        .accessibilityValue(reached ? "Reached. \(done) of \(goal) minutes" : "\(done) of \(goal) minutes")
     }
 
     private func deltaStatCard(label: String, value: String, deltaPercent: Int?, goodWhenNegative: Bool) -> some View {
@@ -264,7 +269,7 @@ struct HomeView: View {
                 .font(.statLabel)
                 .foregroundStyle(AppTheme.textSecondary)
             Text(value)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .scaledFont(size: 20, weight: .bold, design: .rounded)
                 .foregroundStyle(AppTheme.textPrimary)
             if let deltaPercent, deltaPercent != 0 {
                 let isGood = goodWhenNegative ? deltaPercent < 0 : deltaPercent > 0
@@ -272,7 +277,7 @@ struct HomeView: View {
                     Image(systemName: deltaPercent < 0 ? "arrow.down" : "arrow.up")
                         .font(.system(size: 9, weight: .bold))
                     Text("\(abs(deltaPercent))%")
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(size: 11, weight: .semibold)
                 }
                 .foregroundStyle(isGood ? AppTheme.accentGreen : AppTheme.accentRed)
             }
@@ -354,8 +359,13 @@ struct HomeView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(AppTheme.textTertiary)
+                    // Grow the tap area to Apple's 44 pt minimum without growing the banner.
+                    .padding(17)
+                    .contentShape(Rectangle())
+                    .padding(-17)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
         }
         .cardStyle(greenTinted: true)
     }
@@ -409,8 +419,13 @@ struct HomeView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(AppTheme.textTertiary)
+                    // Grow the tap area to Apple's 44 pt minimum without growing the banner.
+                    .padding(17)
+                    .contentShape(Rectangle())
+                    .padding(-17)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
         }
         .cardStyle(greenTinted: true)
     }

@@ -91,7 +91,7 @@ struct SyncStatusView: View {
                 }
 
                 Text("Sync only ever uses your own private iCloud storage. If it\u{2019}s off, unavailable or full, Odin keeps working normally and catches up later.")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 8)
@@ -120,7 +120,7 @@ struct SyncStatusView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let last = sync.lastSyncedAt {
                 Text("Last synced \(last.formatted(.relative(presentation: .named)))")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textTertiary)
             }
         }

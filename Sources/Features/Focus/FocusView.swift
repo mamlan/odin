@@ -171,7 +171,7 @@ struct FocusView: View {
                         .font(.appCaption)
                         .foregroundStyle(AppTheme.textSecondary)
                     Text(metadata)
-                        .font(.system(size: 12, weight: .semibold))
+                        .scaledFont(size: 12, weight: .semibold)
                         .foregroundStyle(AppTheme.accentGreen)
                 }
                 Spacer()
@@ -252,10 +252,10 @@ struct FocusView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.kind == .thinkFirst ? "Think First Session" : "Focus Timer")
-                    .font(.system(size: 14, weight: .medium))
+                    .scaledFont(size: 14, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("\(record.actualMinutes) min · \(record.completedAt.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()

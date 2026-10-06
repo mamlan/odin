@@ -97,12 +97,12 @@ struct OnboardingTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 28, weight: .semibold))
+                .scaledFont(size: 28, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
                 Text(subtitle)
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -163,11 +163,11 @@ struct OnboardingOptionRow<Leading: View>: View {
                 leading()
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 15, weight: subtitle == nil ? .regular : .medium))
+                        .scaledFont(size: 15, weight: subtitle == nil ? .regular : .medium)
                         .foregroundStyle(AppTheme.textPrimary)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.system(size: 12))
+                            .scaledFont(size: 12)
                             .foregroundStyle(AppTheme.textSecondary)
                             .multilineTextAlignment(.leading)
                     }
@@ -202,7 +202,7 @@ struct OnboardingPrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(size: 16, weight: .semibold)
                 if showsArrow {
                     Image(systemName: "arrow.right")
                         .font(.system(size: 13, weight: .bold))
@@ -227,7 +227,7 @@ struct OnboardingSecondaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 16, weight: .medium))
+                .scaledFont(size: 16, weight: .medium)
                 .foregroundStyle(AppTheme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
@@ -284,7 +284,7 @@ struct OnboardingTextBox: View {
                 HStack(alignment: .top, spacing: 2) {
                     if showsCaret { BlinkingCaret() }
                     Text(placeholder)
-                        .font(.system(size: 14))
+                        .scaledFont(size: 14)
                         .foregroundStyle(AppTheme.textTertiary)
                 }
                 .padding(.horizontal, isEditable ? 13 : 12)
@@ -295,7 +295,7 @@ struct OnboardingTextBox: View {
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
         .overlay(alignment: .bottomTrailing) {
             Text("\(text.count)/\(limit)")
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(AppTheme.textTertiary)
                 .padding(.trailing, 12)
                 .padding(.bottom, 8)
@@ -312,7 +312,7 @@ struct OnboardingTextBox: View {
     private var editor: some View {
         let base = TextEditor(text: $text)
             .scrollContentBackground(.hidden)
-            .font(.system(size: 14))
+            .scaledFont(size: 14)
             .foregroundStyle(AppTheme.textPrimary)
             .tint(AppTheme.accentGreen)
             .padding(.horizontal, 8)

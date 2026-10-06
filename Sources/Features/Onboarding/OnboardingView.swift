@@ -106,7 +106,7 @@ struct OnboardingView: View {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .semibold))
                     Text("Back")
-                        .font(.system(size: 15))
+                        .scaledFont(size: 15)
                 }
                 .foregroundStyle(AppTheme.textSecondary)
                 .padding(.vertical, 8)
@@ -119,7 +119,7 @@ struct OnboardingView: View {
             Spacer()
 
             Button("Skip", action: skip)
-                .font(.system(size: 15))
+                .scaledFont(size: 15)
                 .foregroundStyle(AppTheme.textTertiary)
                 .buttonStyle(.plain)
                 .padding(.vertical, 8)
@@ -180,7 +180,7 @@ struct OnboardingView: View {
             OnboardingPrimaryButton(title: "Get Started", action: next)
             #if DEBUG
             Button("Try with demo data", action: loadDemoDataAndFinish)
-                .font(.system(size: 13))
+                .scaledFont(size: 13)
                 .foregroundStyle(AppTheme.textTertiary)
                 .buttonStyle(.plain)
             #endif

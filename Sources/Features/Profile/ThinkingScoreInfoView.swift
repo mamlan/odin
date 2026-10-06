@@ -26,7 +26,7 @@ struct ThinkingScoreInfoView: View {
                         .font(.headline)
                         .foregroundStyle(AppTheme.textPrimary)
                     Text("(independent minutes + 20) ÷ (independent minutes + 20 + AI minutes beyond 5) × 100")
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                        .scaledFont(size: 13, weight: .semibold, design: .monospaced)
                         .foregroundStyle(AppTheme.accentGreen)
                     Text("Not a plain ratio — two adjustments keep it from swinging to extremes on a single data point.")
                         .font(.appCaption)

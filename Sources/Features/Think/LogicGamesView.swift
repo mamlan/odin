@@ -66,7 +66,7 @@ private struct LogicGameSolveView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(puzzle.prompt)
-                    .font(.system(size: 17, weight: .medium))
+                    .scaledFont(size: 17, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -118,7 +118,7 @@ private struct LogicGameSolveView: View {
                             .font(.statLabel)
                             .foregroundStyle(AppTheme.textSecondary)
                         Text(puzzle.answer)
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(AppTheme.accentGreen)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

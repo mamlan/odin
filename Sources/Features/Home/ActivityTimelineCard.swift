@@ -49,11 +49,11 @@ struct ActivityTimelineCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.title)
-                    .font(.system(size: 13, weight: .medium))
+                    .scaledFont(size: 13, weight: .medium)
                     .foregroundStyle(AppTheme.textPrimary)
                 if let subtitle = event.subtitle {
                     Text(subtitle)
-                        .font(.system(size: 11))
+                        .scaledFont(size: 11)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
             }
@@ -61,7 +61,7 @@ struct ActivityTimelineCard: View {
             Spacer()
 
             Text(timeFormatter.string(from: event.timestamp))
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(AppTheme.textTertiary)
         }
         .padding(.vertical, 8)

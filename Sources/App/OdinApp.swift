@@ -46,6 +46,7 @@ struct OdinApp: App {
                 .environmentObject(cloudSyncService)
                 .environmentObject(reminderStore)
                 .preferredColorScheme(.dark)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 // Full rollout per the approved CloudKit plan — every store registers its
                 // record type(s) before start() so no early sync event arrives before the
                 // adapter exists. Stores with two shapes (a growing list + fixed-ID scalar

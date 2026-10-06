@@ -77,7 +77,7 @@ private struct ThoughtExperimentDetailView: View {
                         .font(.appBody)
                         .focused($fieldFocused)
                     Text("Nothing here is saved — it's just a place to think out loud.")
-                        .font(.system(size: 11))
+                        .scaledFont(size: 11)
                         .foregroundStyle(AppTheme.textTertiary)
                 }
             }

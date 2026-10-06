@@ -41,7 +41,7 @@ struct TodayAppsGrid: View {
         VStack(spacing: 8) {
             AppIconBadge(siteId: siteId, size: 44)
             Text("\(totals[siteId] ?? 0)")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .scaledFont(size: 13, weight: .semibold, design: .rounded)
                 .foregroundStyle(AppTheme.textPrimary)
         }
         .frame(width: 68)

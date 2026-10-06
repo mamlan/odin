@@ -84,7 +84,7 @@ struct DailyChallengeSolveView: View {
     private var puzzleCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(puzzleStore.todaysPuzzle.prompt)
-                .font(.system(size: 17, weight: .medium))
+                .scaledFont(size: 17, weight: .medium)
                 .foregroundStyle(AppTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -126,7 +126,7 @@ struct DailyChallengeSolveView: View {
                 // struggle that makes the puzzle worth anything (see PAUSE / desirable-difficulty
                 // research discussed with the product owner).
                 Text("Try an answer first — the hint unlocks after.")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textTertiary)
             }
 
@@ -143,10 +143,10 @@ struct DailyChallengeSolveView: View {
                     .font(.statLabel)
                     .foregroundStyle(AppTheme.textSecondary)
                 Text(puzzleStore.todaysPuzzle.answer)
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(AppTheme.accentGreen)
                 Text("Revealed answers don\u{2019}t count toward your streak or earn XP. A new challenge arrives tomorrow.")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.textTertiary)
                     .padding(.top, 2)
             }

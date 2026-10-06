@@ -10,7 +10,7 @@ struct LevelBadge: View {
                 .font(.system(size: 10))
                 .foregroundStyle(AppTheme.accentGreen)
             Text("Lv \(xpStore.level) · \(xpStore.totalXP) XP")
-                .font(.system(size: 12, weight: .semibold))
+                .scaledFont(size: 12, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
         }
         .padding(.horizontal, 8)
@@ -28,11 +28,11 @@ struct LevelProgressCard: View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(xpStore.title)
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(size: 15, weight: .bold)
                     .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("Level \(xpStore.level)")
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(size: 12, weight: .semibold)
                     .foregroundStyle(AppTheme.accentGreen)
             }
 
@@ -48,7 +48,7 @@ struct LevelProgressCard: View {
             .frame(height: 8)
 
             Text("\(xpStore.xpIntoCurrentLevel) / \(xpStore.xpForNextLevel) XP to next level")
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(AppTheme.textTertiary)
         }
     }

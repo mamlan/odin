@@ -78,7 +78,7 @@ struct ProgressStatsView: View {
                 ("Tasks (all time)", "\(activityStore.allTimeManualWorkCount())"),
             ])
             Text(ImpactFormatter.waterFootnote)
-                .font(.system(size: 11))
+                .scaledFont(size: 11)
                 .foregroundStyle(AppTheme.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 4)
@@ -113,10 +113,10 @@ struct ProgressStatsView: View {
     private func statColumn(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .scaledFont(size: 18, weight: .bold, design: .rounded)
                 .foregroundStyle(AppTheme.textPrimary)
             Text(label)
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -154,12 +154,12 @@ struct ProgressStatsView: View {
                             .foregroundStyle(AppTheme.textPrimary)
                         HStack(spacing: 16) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Last week").font(.system(size: 10)).foregroundStyle(AppTheme.textTertiary)
-                                Text("\(lastWeek)m").font(.system(size: 13, weight: .semibold)).foregroundStyle(AppTheme.textSecondary)
+                                Text("Last week").scaledFont(size: 10).foregroundStyle(AppTheme.textTertiary)
+                                Text("\(lastWeek)m").scaledFont(size: 13, weight: .semibold).foregroundStyle(AppTheme.textSecondary)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("This week").font(.system(size: 10)).foregroundStyle(AppTheme.textTertiary)
-                                Text("\(thisWeek)m").font(.system(size: 13, weight: .semibold)).foregroundStyle(AppTheme.accentGreen)
+                                Text("This week").scaledFont(size: 10).foregroundStyle(AppTheme.textTertiary)
+                                Text("\(thisWeek)m").scaledFont(size: 13, weight: .semibold).foregroundStyle(AppTheme.accentGreen)
                             }
                         }
                     }
@@ -260,7 +260,7 @@ private struct AIUsageSection: View {
                             Image(systemName: deltaPercent < 0 ? "arrow.down" : "arrow.up")
                                 .font(.system(size: 10, weight: .bold))
                             Text("\(abs(deltaPercent))%")
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(size: 13, weight: .semibold)
                         }
                         .foregroundStyle(deltaPercent < 0 ? AppTheme.accentGreen : AppTheme.accentRed)
                     }

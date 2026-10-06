@@ -137,7 +137,7 @@ struct FocusScheduleView: View {
                     }
                 } label: {
                     Text(FocusSchedule.weekdayLabel(weekday))
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(isOn ? AppTheme.onAccentGreen : AppTheme.textSecondary)
                         .frame(width: 34, height: 34)
                         .background(isOn ? AppTheme.accentGreen : AppTheme.surface)
@@ -209,7 +209,7 @@ struct FocusScheduleView: View {
 
             Stepper(value: value, in: range) {
                 Text("\(value.wrappedValue)")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .scaledFont(size: 17, weight: .bold, design: .rounded)
                     .foregroundStyle(AppTheme.textPrimary)
             }
             .tint(AppTheme.accentGreen)

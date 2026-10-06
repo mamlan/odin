@@ -17,12 +17,12 @@ struct StatGridCard: View {
                 ForEach(stats.indices, id: \.self) { index in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(stats[index].value)
-                            .font(.system(size: 19, weight: .bold, design: .rounded))
+                            .scaledFont(size: 19, weight: .bold, design: .rounded)
                             .foregroundStyle(AppTheme.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text(stats[index].label)
-                            .font(.system(size: 10))
+                            .scaledFont(size: 10)
                             .foregroundStyle(AppTheme.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

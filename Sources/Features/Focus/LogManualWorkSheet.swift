@@ -15,7 +15,7 @@ struct LogManualWorkSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("What did you do?")
-                            .font(.system(size: 13, weight: .semibold))
+                            .scaledFont(size: 13, weight: .semibold)
                             .foregroundStyle(AppTheme.textPrimary)
                         TextField("e.g. Solved the two-sum problem", text: $description)
                             .textFieldStyle(.plain)
@@ -27,7 +27,7 @@ struct LogManualWorkSheet: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Category")
-                            .font(.system(size: 13, weight: .semibold))
+                            .scaledFont(size: 13, weight: .semibold)
                             .foregroundStyle(AppTheme.textPrimary)
                         VStack(spacing: 6) {
                             ForEach(ActivityCategory.allCases) { option in
@@ -36,7 +36,7 @@ struct LogManualWorkSheet: View {
                                 } label: {
                                     HStack {
                                         Text(option.rawValue)
-                                            .font(.system(size: 13))
+                                            .scaledFont(size: 13)
                                             .foregroundStyle(AppTheme.textPrimary)
                                         Spacer()
                                         if category == option {
@@ -60,7 +60,7 @@ struct LogManualWorkSheet: View {
                         dismiss()
                     } label: {
                         Text("Log it")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(size: 14, weight: .semibold)
                             .foregroundStyle(AppTheme.onAccentGreen)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)

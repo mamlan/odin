@@ -17,13 +17,13 @@ struct OnboardingWelcomeStep: View {
                 Text("Use AI intentionally.")
                     .foregroundStyle(AppTheme.accentGreen)
             }
-            .font(.system(size: 34, weight: .regular))
+            .scaledFont(size: 34, weight: .regular)
             .multilineTextAlignment(.center)
             .padding(.top, 8)
             .onboardingReveal(delay: 0.15)
 
             Text("Build better thinking habits,\none decision at a time.")
-                .font(.system(size: 16))
+                .scaledFont(size: 16)
                 .foregroundStyle(AppTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 18)
@@ -90,10 +90,10 @@ struct OnboardingThinkFirstStep: View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Before AI, think.")
-                    .font(.system(size: 28, weight: .semibold))
+                    .scaledFont(size: 28, weight: .semibold)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text("When you open an AI app, Think can ask you to write down what you already think before you get an answer.")
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -118,7 +118,7 @@ struct OnboardingThinkFirstStep: View {
             .onboardingReveal(delay: 0.2)
 
             Text("A few seconds of thinking can change how you use AI.")
-                .font(.system(size: 14))
+                .scaledFont(size: 14)
                 .foregroundStyle(AppTheme.textSecondary)
                 .onboardingReveal(delay: 0.4)
         }
@@ -127,7 +127,7 @@ struct OnboardingThinkFirstStep: View {
     private func field(label: String, placeholder: String, limit: Int, text: Binding<String>, caret: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label)
-                .font(.system(size: 13, weight: .medium))
+                .scaledFont(size: 13, weight: .medium)
                 .foregroundStyle(AppTheme.textPrimary)
             OnboardingTextBox(placeholder: placeholder, text: text, limit: limit, minHeight: 70, isEditable: false, showsCaret: caret)
         }
@@ -180,11 +180,11 @@ struct OnboardingThinkTabStep: View {
                 .foregroundStyle(AppTheme.accentGreen)
             Spacer(minLength: 14)
             Text(card.title)
-                .font(.system(size: 18, weight: .semibold))
+                .scaledFont(size: 18, weight: .semibold)
                 .foregroundStyle(AppTheme.textPrimary)
             HStack(alignment: .bottom) {
                 Text(card.detail)
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)

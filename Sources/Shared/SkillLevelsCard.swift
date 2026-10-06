@@ -31,11 +31,11 @@ struct SkillLevelsCard: View {
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(category.rawValue)
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(size: 12, weight: .semibold)
                     .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text(SkillLevelCatalog.title(for: level))
-                    .font(.system(size: 11, weight: .semibold))
+                    .scaledFont(size: 11, weight: .semibold)
                     .foregroundStyle(AppTheme.accentGreen)
             }
             GeometryReader { geometry in

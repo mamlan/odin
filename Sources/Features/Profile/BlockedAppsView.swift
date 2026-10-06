@@ -64,7 +64,7 @@ struct BlockedAppsView: View {
                 .font(.appCaption)
                 .foregroundStyle(AppTheme.textSecondary)
             Text("Pick native apps freely. Websites (chatgpt.com, claude.ai) only show up if you've already visited them in Safari — that's an iOS limit on the picker, not this app.")
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(AppTheme.textTertiary)
 
             Button {

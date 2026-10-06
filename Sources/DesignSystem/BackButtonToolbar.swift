@@ -25,7 +25,11 @@ extension View {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(AppTheme.textPrimary)
+                            // A 17 pt glyph is too small to hit reliably; 44 pt is Apple's minimum.
+                            .frame(width: 44, height: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .accessibilityLabel("Back")
                 }
             }
     }

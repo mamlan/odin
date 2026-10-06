@@ -25,16 +25,16 @@ struct ReviewSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Remember this?")
-                            .font(.system(size: 20, weight: .bold))
+                            .scaledFont(size: 20, weight: .bold)
                             .foregroundStyle(AppTheme.textPrimary)
                         Text(item.prompt)
-                            .font(.system(size: 14))
+                            .scaledFont(size: 14)
                             .foregroundStyle(AppTheme.textSecondary)
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Try to recall it before looking")
-                            .font(.system(size: 12, weight: .semibold))
+                            .scaledFont(size: 12, weight: .semibold)
                             .foregroundStyle(AppTheme.textPrimary)
                         TextEditor(text: $recallAttempt)
                             .frame(height: 80)
@@ -43,7 +43,7 @@ struct ReviewSheet: View {
                             .background(AppTheme.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .foregroundStyle(AppTheme.textPrimary)
-                            .font(.system(size: 13))
+                            .scaledFont(size: 13)
                             .focused($fieldFocused)
                             .disabled(revealed)
                     }
@@ -51,10 +51,10 @@ struct ReviewSheet: View {
                     if revealed {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("What you actually wrote")
-                                .font(.system(size: 12, weight: .semibold))
+                                .scaledFont(size: 12, weight: .semibold)
                                 .foregroundStyle(AppTheme.textSecondary)
                             Text(item.answer)
-                                .font(.system(size: 14))
+                                .scaledFont(size: 14)
                                 .foregroundStyle(AppTheme.textPrimary)
                         }
                         .padding(12)
@@ -88,7 +88,7 @@ struct ReviewSheet: View {
     private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .scaledFont(size: 14, weight: .semibold)
                 .foregroundStyle(AppTheme.onAccentGreen)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)

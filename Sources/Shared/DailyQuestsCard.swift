@@ -30,12 +30,12 @@ struct DailyQuestsCard: View {
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(width: 16)
             Text(quest.title)
-                .font(.system(size: 13))
+                .scaledFont(size: 13)
                 .foregroundStyle(done ? AppTheme.textSecondary : AppTheme.textPrimary)
                 .strikethrough(done)
             Spacer()
             Text("+\(quest.xpReward)")
-                .font(.system(size: 11, weight: .semibold))
+                .scaledFont(size: 11, weight: .semibold)
                 .foregroundStyle(AppTheme.accentGreen)
         }
     }

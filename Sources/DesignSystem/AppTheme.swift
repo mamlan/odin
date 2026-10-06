@@ -27,8 +27,10 @@ enum AppTheme {
     // Full-opacity white, not a dimmed one — part of what read as "soft" rather than "crisp"
     // against the reference was primary text sitting at 95% white instead of pure white.
     static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.55)
-    static let textTertiary = Color.white.opacity(0.32)
+    // Contrast against `background`: secondary ~8.5:1, tertiary ~5.3:1 — both above the 4.5:1 that
+    // small text needs to stay readable. (Tertiary used to be 0.32 white, about 2.8:1.)
+    static let textSecondary = Color.white.opacity(0.65)
+    static let textTertiary = Color.white.opacity(0.50)
 
     // Much lower than before (was 0.08) — cards should read as barely-there separation, not a
     // drawn box. Anything that needs a visibly bounded edge (the ring track, a divider) picks its
