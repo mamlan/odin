@@ -24,24 +24,6 @@ struct ProfileView: View {
     @State private var showingHelpSupport = false
     @State private var showingAbout = false
 
-    private struct Row: Identifiable {
-        let id: String
-        let icon: String
-        let title: String
-        let subtitle: String
-        var subtitleColor: Color?
-        let action: () -> Void
-
-        init(icon: String, title: String, subtitle: String, subtitleColor: Color? = nil, action: @escaping () -> Void) {
-            id = title
-            self.icon = icon
-            self.title = title
-            self.subtitle = subtitle
-            self.subtitleColor = subtitleColor
-            self.action = action
-        }
-    }
-
     var body: some View {
         let metrics = makeMetrics()
         return NavigationStack {
@@ -58,29 +40,29 @@ struct ProfileView: View {
                         )
                     }
 
-                    section("Your thinking", rows: [
-                        Row(icon: "brain", title: "Reasoning Assessment", subtitle: "See how your abilities are developing") {
+                    SettingsSection(title: "Your thinking", rows: [
+                        SettingsRowItem(icon: "brain", title: "Reasoning Assessment", subtitle: "See how your abilities are developing") {
                             showingReasoning = true
                         },
-                        Row(icon: "chart.bar", title: "Thinking Score", subtitle: "How it\u{2019}s calculated") {
+                        SettingsRowItem(icon: "chart.bar", title: "Thinking Score", subtitle: "How it\u{2019}s calculated") {
                             showingThinkingScoreInfo = true
                         },
                     ])
 
-                    section("AI & Focus", rows: [
-                        Row(icon: "square.grid.2x2", title: "AI Apps", subtitle: aiAppsSubtitle) {
+                    SettingsSection(title: "AI & Focus", rows: [
+                        SettingsRowItem(icon: "square.grid.2x2", title: "AI Apps", subtitle: aiAppsSubtitle) {
                             showingAIApps = true
                         },
-                        Row(icon: "bell", title: "Notifications", subtitle: "Reminders and alerts") {
+                        SettingsRowItem(icon: "bell", title: "Notifications", subtitle: "Reminders and alerts") {
                             showingNotifications = true
                         },
                     ])
 
-                    section("App", rows: [
-                        Row(icon: "person", title: "Account", subtitle: "Manage your profile") {
+                    SettingsSection(title: "App", rows: [
+                        SettingsRowItem(icon: "person", title: "Account", subtitle: "Manage your profile") {
                             showingAccount = true
                         },
-                        Row(
+                        SettingsRowItem(
                             icon: sync.status.iconName,
                             title: "Sync & Backup",
                             subtitle: sync.status.needsAttention ? sync.status.summary : "iCloud synchronization",
@@ -90,14 +72,14 @@ struct ProfileView: View {
                         },
                     ])
 
-                    section("Privacy", rows: [
-                        Row(icon: "checkmark.shield", title: "Privacy", subtitle: "Data, permissions, and sharing") {
+                    SettingsSection(title: "Privacy", rows: [
+                        SettingsRowItem(icon: "checkmark.shield", title: "Privacy", subtitle: "Data, permissions, and sharing") {
                             showingPrivacy = true
                         },
                     ])
 
-                    section("Support", rows: [
-                        Row(icon: "questionmark.circle", title: "Help & Support", subtitle: "FAQs and contact") {
+                    SettingsSection(title: "Support", rows: [
+                        SettingsRowItem(icon: "questionmark.circle", title: "Help & Support", subtitle: "FAQs and contact") {
                             showingHelpSupport = true
                         },
                     ])
@@ -258,63 +240,6 @@ struct ProfileView: View {
             latestAssessment: ranked.first?.composite,
             previousAssessment: ranked.dropFirst().first?.composite
         )
-    }
-
-    // MARK: Building blocks
-
-    private func section(_ title: String, rows: [Row]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased())
-                .scaledFont(size: 12, weight: .medium)
-                .tracking(1.2)
-                .foregroundStyle(AppTheme.textSecondary)
-                .padding(.leading, 4)
-            VStack(spacing: 0) {
-                ForEach(rows) { item in
-                    rowView(item)
-                    if item.id != rows.last?.id {
-                        Divider()
-                            .overlay(Color.white.opacity(0.07))
-                            .padding(.leading, 60)
-                    }
-                }
-            }
-            .background(AppTheme.surfaceElevated)
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(AppTheme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-    }
-
-    private func rowView(_ item: Row) -> some View {
-        Button(action: item.action) {
-            HStack(spacing: 14) {
-                Image(systemName: item.icon)
-                    .font(.system(size: 20, weight: .light))
-                    .foregroundStyle(AppTheme.accentGreen)
-                    .frame(width: 30)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title)
-                        .scaledFont(size: 16, weight: .medium)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    Text(item.subtitle)
-                        .font(.appCaption)
-                        .foregroundStyle(item.subtitleColor ?? AppTheme.textSecondary)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }
 

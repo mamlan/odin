@@ -4,10 +4,10 @@ import ManagedSettings
 
 // The one piece of enforcement that works even if Odin is never opened that day — iOS
 // launches this extension in the background to react to the schedule/event
-// AppBlockingService registers from the main app. Everything else (lifting the shield for a
-// focus session, applying it the moment Settings change) happens directly from the main app
-// via the same named ManagedSettingsStore; this only needs to handle what the main app can't
-// be there for.
+// AppBlockingService registers from the main app (the daily budget running out, an AI-free
+// period starting or ending, an access window ending). Everything else (starting a focus
+// session, applying the shield the moment Settings change) happens directly from the main app
+// via the same named ManagedSettingsStore; this only handles what the main app can't be there for.
 final class MonitorExtension: DeviceActivityMonitor {
     private let store = ManagedSettingsStore(named: AppBlockingConstants.storeName)
 
@@ -30,6 +30,14 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
+
+        if activity == AppBlockingConstants.accessWindowName {
+            // The window earned by thinking it through is over — bring the shield back.
+            BlockingState.setAccessWindowEnd(nil)
+            applyOrClearShield()
+            return
+        }
+
         guard AppBlockingConstants.isScheduleActivity(activity) else { return }
         BlockingState.setScheduleShieldActive(false)
         applyOrClearShield()
@@ -42,11 +50,11 @@ final class MonitorExtension: DeviceActivityMonitor {
         applyOrClearShield()
     }
 
-    /// Applies or clears against the union of both shield reasons (see
-    /// BlockingState.shouldShieldBeActive) rather than just the single event that fired, so e.g.
-    /// a schedule window ending doesn't lift a shield the daily limit still justifies.
+    /// Applies or clears against everything that can justify a shield (see ShieldPolicy) rather
+    /// than just the single event that fired, so e.g. a schedule window ending doesn't lift a
+    /// shield the daily limit still justifies.
     private func applyOrClearShield() {
-        guard BlockingState.shouldShieldBeActive(day: AppBlockingConstants.todayKey()) else {
+        guard BlockingState.currentShieldReason(day: AppBlockingConstants.todayKey()) != nil else {
             store.shield.applications = nil
             store.shield.applicationCategories = nil
             store.shield.webDomains = nil

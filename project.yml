@@ -85,7 +85,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mishkatamlan.rethinkapp.app
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: K55UMC7939
         CODE_SIGN_STYLE: Automatic
 
   # DeviceActivityMonitor app extension — the process iOS launches in the background to apply
@@ -100,6 +100,7 @@ targets:
       - path: Sources/Shared/AppGroup.swift
       - path: Sources/Shared/AppBlockingConstants.swift
       - path: Sources/Shared/BlockingState.swift
+      - path: Sources/Shared/ShieldPolicy.swift
       - path: Sources/Shared/PendingReflectionTarget.swift
     info:
       path: Sources/Monitor/Info.plist
@@ -122,7 +123,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mishkatamlan.rethinkapp.app.monitor
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: K55UMC7939
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: true
 
@@ -138,6 +139,7 @@ targets:
       - path: Sources/Shared/AppGroup.swift
       - path: Sources/Shared/AppBlockingConstants.swift
       - path: Sources/Shared/BlockingState.swift
+      - path: Sources/Shared/ShieldPolicy.swift
       - path: Sources/Shared/PendingReflectionTarget.swift
     info:
       path: Sources/ShieldConfig/Info.plist
@@ -160,7 +162,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mishkatamlan.rethinkapp.app.shieldconfig
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: K55UMC7939
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: true
 
@@ -174,6 +176,7 @@ targets:
       - path: Sources/Shared/AppGroup.swift
       - path: Sources/Shared/AppBlockingConstants.swift
       - path: Sources/Shared/BlockingState.swift
+      - path: Sources/Shared/ShieldPolicy.swift
       - path: Sources/Shared/PendingReflectionTarget.swift
     info:
       path: Sources/ShieldAction/Info.plist
@@ -196,7 +199,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mishkatamlan.rethinkapp.app.shieldaction
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: K55UMC7939
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: true
 

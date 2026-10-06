@@ -18,13 +18,14 @@ struct BlockedAppsView: View {
                     authorizeSection
                 } else {
                     pickerSection
+                    guardSection
                     statusSection
                 }
             }
             .padding(16)
         }
         .screenBackground()
-        .navigationTitle("Blocked apps")
+        .navigationTitle("AI Apps")
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
         .familyActivityPicker(isPresented: $showingPicker, selection: $appBlockingService.selection)
@@ -38,7 +39,7 @@ struct BlockedAppsView: View {
             Text("Screen Time access needed")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
-            Text("Odin needs your permission to shield the AI apps you pick once you've used your daily budget. This uses Apple's Screen Time framework — Odin never sees which apps you open, only whether the budget was reached.")
+            Text("Odin needs your permission to ask you to think first when you open the AI apps you pick, and to block them once you've used your daily budget. This uses Apple's Screen Time framework — Odin never sees which apps you open, only whether the budget was reached.")
                 .font(.appBody)
                 .foregroundStyle(AppTheme.textSecondary)
 
@@ -60,7 +61,7 @@ struct BlockedAppsView: View {
             Text("Which apps?")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
-            Text("Shielded once you go over today's budget (about \(monitoredMinutes) minutes, from your daily message limit). Lifted automatically during a focus session.")
+            Text("Opening one asks you to think it through first. Do that and it opens for about \(AIAccessGate.accessWindowMinutes) minutes. They\u{2019}re blocked outright during a focus session, and once you go over today\u{2019}s budget (about \(monitoredMinutes) minutes, from your daily message limit).")
                 .font(.appCaption)
                 .foregroundStyle(AppTheme.textSecondary)
             Text("Pick native apps freely. Websites (chatgpt.com, claude.ai) only show up if you've already visited them in Safari — that's an iOS limit on the picker, not this app.")
@@ -88,13 +89,43 @@ struct BlockedAppsView: View {
         .cardStyle()
     }
 
+    // The person's own switch. Off means the apps open freely until the budget or a session says otherwise.
+    private var guardSection: some View {
+        Toggle(isOn: $appBlockingService.guardEnabled) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Think first when I open them")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.textPrimary)
+                Text("Each time you open one of these apps, Odin asks what you\u{2019}ve tried before it opens.")
+                    .font(.appCaption)
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+        }
+        .tint(AppTheme.accentGreen)
+        .cardStyle()
+    }
+
+    private var statusTitle: String {
+        switch appBlockingService.shieldReason {
+        case .focusSession: return "Blocked \u{2014} focus session"
+        case .budgetUsedUp: return "Blocked \u{2014} today\u{2019}s budget is used"
+        case .scheduledFocus: return "Blocked \u{2014} AI-free period"
+        case .guarded: return "Guarded \u{2014} think first to open"
+        case nil:
+            if let end = appBlockingService.accessWindowEnd {
+                return "Open until \(end.formatted(date: .omitted, time: .shortened))"
+            }
+            return "Open"
+        }
+    }
+
     private var statusSection: some View {
         HStack(spacing: 10) {
-            Image(systemName: appBlockingService.isShieldActiveToday ? "shield.fill" : "shield")
+            Image(systemName: appBlockingService.isShieldUp ? "shield.fill" : "shield")
                 .font(.system(size: 18))
-                .foregroundStyle(appBlockingService.isShieldActiveToday ? AppTheme.accentRed : AppTheme.accentGreen)
+                .foregroundStyle(appBlockingService.isShieldUp ? AppTheme.accentGreen : AppTheme.accentYellow)
             VStack(alignment: .leading, spacing: 2) {
-                Text(appBlockingService.isShieldActiveToday ? "Shielded right now" : "Not shielded")
+                Text(statusTitle)
                     .font(.headline)
                     .foregroundStyle(AppTheme.textPrimary)
                 Text(appBlockingService.hasSelection

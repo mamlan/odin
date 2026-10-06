@@ -7,8 +7,18 @@ import SwiftUI
 struct SessionCompleteSheet: View {
     let record: FocusSessionRecord
     @EnvironmentObject private var activityStore: ActivityStore
+    @EnvironmentObject private var usageStore: UsageStore
+    @EnvironmentObject private var appBlockingService: AppBlockingService
     @Environment(\.dismiss) private var dismiss
     @State private var reflection = ""
+    @State private var accessState: AccessState = .notRequested
+
+    private enum AccessState { case notRequested, opened, failed }
+
+    // Finishing a Think First session — all of it — earns the chance to open the AI apps.
+    private var earnedAccess: Bool {
+        record.kind == .thinkFirst && record.wasFullyCompleted && appBlockingService.isAuthorized && appBlockingService.hasSelection
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,10 +33,10 @@ struct SessionCompleteSheet: View {
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundStyle(AppTheme.accentGreen)
                         }
-                        Text("Session complete")
+                        Text(record.wasFullyCompleted ? "Session complete" : "Session ended")
                             .font(.screenTitle)
                             .foregroundStyle(AppTheme.textPrimary)
-                        Text("Great work.")
+                        Text(record.wasFullyCompleted ? "Great work." : "You stopped early \u{2014} every minute still counts.")
                             .font(.appBody)
                             .foregroundStyle(AppTheme.textSecondary)
                     }
@@ -47,6 +57,8 @@ struct SessionCompleteSheet: View {
                             .font(.appBody)
                     }
 
+                    if earnedAccess { accessSection }
+
                     PrimaryButton(title: "Save") {
                         let trimmed = reflection.trimmingCharacters(in: .whitespacesAndNewlines)
                         if !trimmed.isEmpty {
@@ -66,6 +78,56 @@ struct SessionCompleteSheet: View {
     }
 }
 
+extension SessionCompleteSheet {
+    @ViewBuilder
+    fileprivate var accessSection: some View {
+        let decision = FocusSessionActions.accessDecision(usageStore: usageStore, appBlockingService: appBlockingService)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Still need AI for this?")
+                .font(.headline)
+                .foregroundStyle(AppTheme.textPrimary)
+
+            switch accessState {
+            case .opened:
+                Label("Your AI apps are open for about \(AIAccessGate.accessWindowMinutes) minutes.", systemImage: "lock.open")
+                    .font(.appBody)
+                    .foregroundStyle(AppTheme.accentGreen)
+            case .failed:
+                Text("Odin couldn\u{2019}t set up the timer that closes them again, so they stay blocked. Check that Screen Time access is on, then try again.")
+                    .font(.appCaption)
+                    .foregroundStyle(AppTheme.accentYellow)
+                    .fixedSize(horizontal: false, vertical: true)
+            case .notRequested:
+                switch decision {
+                case .open:
+                    Text("You gave it a real try first. Opening your AI apps uses part of today\u{2019}s budget.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                    openButton("Open AI apps for \(AIAccessGate.accessWindowMinutes) min")
+                case .needsOverride(let remaining):
+                    Text("You\u{2019}ve used today\u{2019}s AI budget. An override opens your AI apps once more.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                    openButton("Use an override (\(remaining) left)")
+                case .exhausted:
+                    Text("You\u{2019}ve used today\u{2019}s AI budget and all your overrides, so your AI apps stay blocked until tomorrow.")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+
+    private func openButton(_ title: String) -> some View {
+        SecondaryButton(title: title) {
+            accessState = FocusSessionActions.openAIAccess(usageStore: usageStore, appBlockingService: appBlockingService) ? .opened : .failed
+        }
+    }
+}
+
 #Preview {
     SessionCompleteSheet(record: FocusSessionRecord(
         id: UUID(),
@@ -77,4 +139,6 @@ struct SessionCompleteSheet: View {
         wasFullyCompleted: true
     ))
     .environmentObject(ActivityStore())
+    .environmentObject(UsageStore())
+    .environmentObject(AppBlockingService())
 }

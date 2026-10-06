@@ -4,9 +4,10 @@ import FamilyControls
 // The slice of blocking state that has to survive across processes: the main app writes
 // `selection` when the user picks apps in Settings, and the Monitor extension reads it when a
 // threshold fires (it can't read AppBlockingService directly — separate process, separate
-// memory). `shieldActiveToday`/`monitoredMinutesToday` flow the other way: the extension sets the
-// former so the main app knows whether ending a focus session should re-shield; the main app
-// tracks the latter itself so extendForOverride(_:) knows what to add to.
+// memory). `shieldActiveToday` flows the other way (the extension sets it when the day's budget is
+// used up). The main app also writes the focus-session end, the access-window end and whether
+// guard mode is on, so the extensions and shield screens all decide from the same facts — see
+// ShieldPolicy for how those combine.
 enum BlockingState {
     private static let selectionKey = "rethink.blocking.selection"
     private static let shieldActiveKey = "rethink.blocking.shieldActiveToday"
@@ -14,6 +15,10 @@ enum BlockingState {
     private static let monitoredMinutesKey = "rethink.blocking.monitoredMinutesToday"
     private static let monitoredMinutesDayKey = "rethink.blocking.monitoredMinutesDay"
     private static let scheduleShieldActiveKey = "rethink.blocking.scheduleShieldActive"
+    private static let focusSessionEndKey = "rethink.blocking.focusSessionEnd"
+    private static let accessWindowEndKey = "rethink.blocking.accessWindowEnd"
+    private static let guardActiveKey = "rethink.blocking.guardActive"
+    private static let guardPreferenceKey = "rethink.blocking.guardPreference"
     private static let pendingReflectionKey = "rethink.blocking.pendingReflection"
     private static let pendingReflectionTargetKey = "rethink.blocking.pendingReflectionTarget"
 
@@ -51,12 +56,51 @@ enum BlockingState {
         AppGroup.defaults.bool(forKey: scheduleShieldActiveKey)
     }
 
-    /// Two independent reasons a shield can be warranted — over the daily message budget, or
-    /// inside a scheduled protection window. Either one alone is enough; both processes
-    /// (AppBlockingService and MonitorExtension) apply/clear against this union so ending one
-    /// reason doesn't clear a shield the other reason still justifies.
-    static func shouldShieldBeActive(day: String) -> Bool {
-        isShieldActiveToday(day: day) || isScheduleShieldActive()
+    // MARK: Focus session, access window, guard mode
+
+    private static func date(forKey key: String) -> Date? {
+        let seconds = AppGroup.defaults.double(forKey: key)
+        return seconds > 0 ? Date(timeIntervalSince1970: seconds) : nil
+    }
+
+    private static func set(_ date: Date?, forKey key: String) {
+        if let date { AppGroup.defaults.set(date.timeIntervalSince1970, forKey: key) } else { AppGroup.defaults.removeObject(forKey: key) }
+    }
+
+    /// While a Deep Work / Think First session runs, the AI apps are blocked and nothing opens them.
+    static func setFocusSessionEnd(_ date: Date?) { set(date, forKey: focusSessionEndKey) }
+
+    /// Set after the person thinks it through: the apps are open until then.
+    static func setAccessWindowEnd(_ date: Date?) { set(date, forKey: accessWindowEndKey) }
+
+    /// True when guard mode is switched on AND apps are chosen AND Screen Time is authorized — the
+    /// main app works that out (the extensions can't see authorization) and publishes it here.
+    static func setGuardActive(_ active: Bool) { AppGroup.defaults.set(active, forKey: guardActiveKey) }
+
+    /// The person's own switch for guard mode. On unless they turned it off.
+    static var guardPreference: Bool {
+        AppGroup.defaults.object(forKey: guardPreferenceKey) as? Bool ?? true
+    }
+
+    static func setGuardPreference(_ enabled: Bool) { AppGroup.defaults.set(enabled, forKey: guardPreferenceKey) }
+
+    static var focusSessionEnd: Date? { date(forKey: focusSessionEndKey) }
+    static var accessWindowEnd: Date? { date(forKey: accessWindowEndKey) }
+
+    /// Everything the shield decision depends on, read fresh — both processes act on this.
+    static func shieldInputs(day: String, now: Date = Date()) -> ShieldInputs {
+        ShieldInputs(
+            now: now,
+            guardActive: AppGroup.defaults.bool(forKey: guardActiveKey),
+            budgetUsedUp: isShieldActiveToday(day: day),
+            scheduleActive: isScheduleShieldActive(),
+            focusSessionEndsAt: focusSessionEnd,
+            accessWindowEndsAt: accessWindowEnd
+        )
+    }
+
+    static func currentShieldReason(day: String, now: Date = Date()) -> ShieldReason? {
+        ShieldPolicy.reason(for: shieldInputs(day: day, now: now))
     }
 
     static func setMonitoredMinutesToday(_ minutes: Int, day: String) {
@@ -71,11 +115,12 @@ enum BlockingState {
         return AppGroup.defaults.integer(forKey: monitoredMinutesKey)
     }
 
-    /// Set by ShieldActionExtension when "I need this" is tapped — a Shield Action extension has
-    /// no custom UI of its own to run the real guided-reflection flow, so instead of granting
-    /// access itself it responds `.defer`, which brings the main app to the foreground, and flags
-    /// here which target (if any) triggered it so the main app knows to present that flow. Access
-    /// is only actually granted once the person completes it — see AppBlockingService.grantAccessAfterReflection.
+    /// Set by ShieldActionExtension when "Think it through" is tapped. A shield button can't open
+    /// the app (iOS has no way for it to), and an extension has no UI to run the guided reflection
+    /// itself — so it flags here which target triggered it, sends a notification, and closes the
+    /// blocked app. When the person opens Odin (from that notification or on their own) the main
+    /// app sees the flag and presents the reflection. Access is only granted once they finish it —
+    /// see AppBlockingService.grantAccessWindow.
     static func recordPendingReflection(target: PendingReflectionTarget?) {
         AppGroup.defaults.set(true, forKey: pendingReflectionKey)
         if let target, let data = try? JSONEncoder().encode(target) {

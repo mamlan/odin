@@ -1,9 +1,9 @@
 import SwiftUI
 import FamilyControls
 
-// The real "think it through before you open it" flow — presented when ShieldActionExtension
-// defers here after "I need this" is tapped on the actual iOS block screen (see
-// AppBlockingService.consumePendingReflection / grantAccessAfterReflection). Three short prompts,
+// The real "think it through before you open it" flow — presented when Odin is opened after
+// "Think it through" is tapped on the shield (see AppBlockingService.consumePendingReflection /
+// grantAccessWindow). Three short prompts,
 // then a real choice: continue to the app, or decide the third prompt already answered the
 // question. Either branch logs something real — this is the flow LogAIUseSheet's hypothesis
 // field always pointed toward; friction lives here, at the moment of reaching for AI, not
@@ -15,6 +15,8 @@ struct ThinkFirstReflectionView: View {
     }
 
     let target: PendingReflectionTarget?
+    /// Whether continuing to the app is free, costs an override, or isn't possible today.
+    var access: AIAccessGate.Decision = .open
     /// nil means cancelled — no shield change, nothing logged.
     let onFinish: (Outcome?) -> Void
 
@@ -172,19 +174,44 @@ struct ThinkFirstReflectionView: View {
                 }
                 .buttonStyle(.plain)
 
-                Button {
-                    onFinish(.continuedToApp(bestGuess: guess))
-                } label: {
-                    Text("Continue to the app")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(AppTheme.surfaceElevated)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                if access != .exhausted {
+                    Button {
+                        onFinish(.continuedToApp(bestGuess: guess))
+                    } label: {
+                        Text(continueTitle)
+                            .font(.headline)
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(AppTheme.surfaceElevated)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+
+            Text(accessNote)
+                .font(.appCaption)
+                .foregroundStyle(AppTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var continueTitle: String {
+        switch access {
+        case .open, .exhausted: return "Continue to the app"
+        case .needsOverride(let remaining): return "Use an override (\(remaining) left)"
+        }
+    }
+
+    private var accessNote: String {
+        switch access {
+        case .open:
+            return "Continuing opens your AI apps for about \(AIAccessGate.accessWindowMinutes) minutes."
+        case .needsOverride:
+            return "You\u{2019}ve used today\u{2019}s AI budget. An override opens your AI apps for about \(AIAccessGate.accessWindowMinutes) minutes."
+        case .exhausted:
+            return "You\u{2019}ve used today\u{2019}s AI budget and all your overrides, so your AI apps stay blocked until tomorrow."
         }
     }
 

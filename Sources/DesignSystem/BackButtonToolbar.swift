@@ -26,7 +26,8 @@ extension View {
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(AppTheme.textPrimary)
                             // A 17 pt glyph is too small to hit reliably; 44 pt is Apple's minimum.
-                            .frame(width: 44, height: 44, alignment: .leading)
+                            // Centered, so it sits in the middle of the round button iOS draws around it.
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Back")

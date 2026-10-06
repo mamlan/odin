@@ -5,7 +5,7 @@ import SwiftUI
 // (AppBlockingService.applyFocusSchedule, enforced via a DeviceActivitySchedule per active
 // weekday — see AppBlockingConstants.scheduleActivityName), and the pre-existing daily-message-
 // budget controls that trigger their own, independent shield. Either one alone is enough to keep
-// the shield up; see BlockingState.shouldShieldBeActive.
+// the shield up; see ShieldPolicy.
 struct FocusScheduleView: View {
     @EnvironmentObject private var usageStore: UsageStore
     @EnvironmentObject private var xpStore: XPStore

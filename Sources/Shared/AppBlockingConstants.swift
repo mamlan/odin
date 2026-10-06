@@ -9,6 +9,9 @@ enum AppBlockingConstants {
     static let storeName = ManagedSettingsStore.Name("aiAppsShield")
     static let activityName = DeviceActivityName("dailyAIUsage")
     static let eventName = DeviceActivityEvent.Name("aiUsageThreshold")
+    // A one-off schedule that exists only to get woken up when an access window ends, so the
+    // shield can come back even if Odin is closed.
+    static let accessWindowName = DeviceActivityName("aiAccessWindow")
 
     // One DeviceActivityName per weekday (1 = Sunday ... 7 = Saturday, matching
     // DateComponents.weekday) — Apple's DeviceActivitySchedule has no day-of-week filter on a

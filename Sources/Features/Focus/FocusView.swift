@@ -1,11 +1,10 @@
 import SwiftUI
 
-// "Focus Sessions" hub — filter pills over 4 session-starting cards (Think First, AI Blocking,
-// Focus Timer, AI-Free Periods), each opening its own screen, plus a Recent Sessions list pulled
-// from FocusSessionStore.history. Recent Sessions only ever shows Think First / Focus Timer
-// entries — AI-Free Periods are enforced passively via a DeviceActivitySchedule with no user-
-// initiated start/end, so there's no FocusSessionRecord to show for them; a known, intentional
-// gap rather than a hidden one.
+// The Focus tab: one "current session" card that starts (or shows) a Deep Work session, a few
+// tools, and recent sessions. While any session runs, the AI apps are blocked.
+//
+// AI-Free Periods are enforced passively via DeviceActivitySchedules with no user-initiated start
+// or end, so they never show up in Recent Sessions — a known, intentional gap rather than a hidden one.
 struct FocusView: View {
     @EnvironmentObject private var usageStore: UsageStore
     @EnvironmentObject private var activityStore: ActivityStore
@@ -14,215 +13,365 @@ struct FocusView: View {
     @EnvironmentObject private var xpStore: XPStore
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var scheduleStore: FocusScheduleStore
+    @EnvironmentObject private var router: TabRouter
 
-    private enum Filter: String, CaseIterable { case all = "All", aiBlocks = "AI Blocks", thinkFirst = "Think First", custom = "Custom" }
+    // The length the big card starts, remembered between launches.
+    @AppStorage("odin.deepWorkMinutes") private var deepWorkMinutes = 25
 
-    @State private var filter: Filter = .all
-    @State private var showingLogSheet = false
     @State private var showingThinkFirst = false
-    @State private var showingAIBlocking = false
     @State private var showingFocusTimer = false
     @State private var showingAIFreePeriods = false
     @State private var showingHistory = false
+    @State private var showingLogSheet = false
     @State private var completedSession: FocusSessionRecord?
+    @State private var isVisible = false
 
-    private var showsThinkFirst: Bool { filter == .all || filter == .thinkFirst }
-    private var showsAIBlocking: Bool { filter == .all || filter == .aiBlocks }
-    private var showsCustomCards: Bool { filter == .all || filter == .custom }
+    private static let durationChoices = [15, 25, 45, 60]
+
+    private var runningSession: FocusSession? {
+        guard let session = focusSessionStore.activeSession, focusSessionStore.isActive else { return nil }
+        return session
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 22) {
                     header
-                    filterPicker
-
-                    VStack(spacing: 10) {
-                        if showsThinkFirst {
-                            sessionCard(
-                                icon: "brain.head.profile",
-                                title: "Think First",
-                                description: "Pause. Think. Then use AI.",
-                                metadata: thinkFirstMetadata
-                            ) { showingThinkFirst = true }
-                        }
-                        if showsAIBlocking {
-                            sessionCard(
-                                icon: "nosign",
-                                title: "AI Blocking",
-                                description: "Temporarily block AI apps or set custom limits.",
-                                metadata: aiBlockingMetadata
-                            ) { showingAIBlocking = true }
-                        }
-                        if showsCustomCards {
-                            sessionCard(
-                                icon: "timer",
-                                title: "Focus Timer",
-                                description: "Build deep focus without distractions.",
-                                metadata: "Start timer"
-                            ) { showingFocusTimer = true }
-
-                            sessionCard(
-                                icon: "calendar",
-                                title: "AI-Free Periods",
-                                description: "Schedule no-AI time in your day.",
-                                metadata: aiFreePeriodsMetadata
-                            ) { showingAIFreePeriods = true }
-                        }
-                    }
-
+                    sessionCard
+                    SettingsSection(title: "Tools", rows: tools)
                     recentSessionsSection
-
-                    Button {
-                        showingLogSheet = true
-                    } label: {
-                        Label("Log manual work", systemImage: "plus.circle.fill")
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.accentGreen)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(AppTheme.accentGreenDim)
-                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
             .screenBackground()
+            .toolbar(.hidden, for: .navigationBar)
             // Pushed, not sheeted — matches the back-chevron chrome each of these screens already
             // has, and gives the right slide-in-from-the-right / slide-back-to-the-right transition.
             .navigationDestination(isPresented: $showingThinkFirst) { ThinkFirstSessionView() }
-            .navigationDestination(isPresented: $showingAIBlocking) { BlockedAppsView() }
             .navigationDestination(isPresented: $showingFocusTimer) { FocusTimerView() }
             .navigationDestination(isPresented: $showingAIFreePeriods) { FocusScheduleView() }
             .navigationDestination(isPresented: $showingHistory) { FocusHistoryView() }
             .sheet(isPresented: $showingLogSheet) { LogManualWorkSheet() }
             .sheet(item: $completedSession) { SessionCompleteSheet(record: $0) }
-            .onAppear(perform: refresh)
+            .onAppear {
+                isVisible = true
+                refresh()
+            }
+            .onDisappear { isVisible = false }
+            .onSessionExpiry(of: focusSessionStore, isVisible: isVisible) { finishSession($0) }
         }
     }
+
+    // MARK: Actions
 
     private func refresh() {
         if let finished = focusSessionStore.refreshIfExpired() {
             finishSession(finished)
         }
         challengeStore.checkForCompletions(usageStore: usageStore, activityStore: activityStore, xpStore: xpStore)
+        appBlockingService.refreshShield()
     }
 
     private func finishSession(_ finished: FocusSessionRecord) {
-        switch finished.kind {
-        case .thinkFirst:
-            activityStore.logFocusSessionCompleted(reason: finished.reason, minutes: finished.actualMinutes, category: finished.category)
-        case .timer:
-            activityStore.logDeepWorkCompleted(minutes: finished.actualMinutes, category: finished.category)
-        }
-        xpStore.award(max(5, finished.actualMinutes / 2), reason: finished.kind == .thinkFirst ? "Focus session" : "Focus timer")
-        appBlockingService.restoreAfterFocusSession()
+        FocusSessionActions.complete(
+            finished,
+            usageStore: usageStore, activityStore: activityStore, challengeStore: challengeStore,
+            xpStore: xpStore, appBlockingService: appBlockingService
+        )
         completedSession = finished
     }
 
+    private func startDeepWork() {
+        FocusSessionActions.start(
+            kind: .timer, reason: .other, category: nil, minutes: deepWorkMinutes,
+            focusSessionStore: focusSessionStore, appBlockingService: appBlockingService
+        )
+    }
+
+    private func endSession() {
+        guard let finished = FocusSessionActions.end(
+            focusSessionStore: focusSessionStore,
+            usageStore: usageStore, activityStore: activityStore, challengeStore: challengeStore,
+            xpStore: xpStore, appBlockingService: appBlockingService
+        ) else { return }
+        completedSession = finished
+    }
+
+    // MARK: Header
+
     private var header: some View {
-        HStack {
-            Text("Focus Sessions")
-                .font(.screenTitle)
-                .foregroundStyle(AppTheme.textPrimary)
-            Spacer()
-            LevelBadge(xpStore: xpStore)
-        }
-    }
-
-    private var filterPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(Filter.allCases, id: \.self) { option in
-                    Button {
-                        filter = option
-                    } label: {
-                        Text(option.rawValue)
-                            .font(.statLabel)
-                            .foregroundStyle(filter == option ? AppTheme.onAccentGreen : AppTheme.textSecondary)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(filter == option ? AppTheme.accentGreen : AppTheme.surfaceElevated)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Focus")
+                    .font(.screenTitle)
+                    .foregroundStyle(AppTheme.textPrimary)
+                Text("Build better habits, one session at a time.")
+                    .font(.appBody)
+                    .foregroundStyle(AppTheme.textSecondary)
             }
+            Spacer(minLength: 8)
+            if usageStore.streak > 0 { streakPill }
         }
     }
 
-    private func sessionCard(icon: String, title: String, description: String, metadata: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .strokeBorder(AppTheme.accentGreen, lineWidth: 1.5)
-                        .frame(width: 44, height: 44)
-                    Image(systemName: icon)
-                        .font(.system(size: 18))
+    private var streakPill: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 13))
+            Text("\(usageStore.streak) day streak")
+                .scaledFont(size: 13, weight: .medium)
+        }
+        .foregroundStyle(AppTheme.accentGreen)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(AppTheme.surfaceGreenTinted)
+        .overlay(Capsule().stroke(AppTheme.borderGreenTinted, lineWidth: 1))
+        .clipShape(Capsule())
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Current session
+
+    private var sessionCard: some View {
+        VStack(spacing: 18) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("CURRENT SESSION")
+                        .font(.system(size: 12, weight: .semibold))
+                        .tracking(1.4)
                         .foregroundStyle(AppTheme.accentGreen)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.headline)
+                    Text(sessionTitle)
+                        .font(.system(.title2, weight: .semibold))
                         .foregroundStyle(AppTheme.textPrimary)
-                    Text(description)
-                        .font(.appCaption)
+                    Text(sessionSubtitle)
+                        .font(.appBody)
                         .foregroundStyle(AppTheme.textSecondary)
-                    Text(metadata)
-                        .scaledFont(size: 12, weight: .semibold)
-                        .foregroundStyle(AppTheme.accentGreen)
+                        .fixedSize(horizontal: false, vertical: true)
+                    sessionButton
+                        .padding(.top, 4)
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12))
-                    .foregroundStyle(AppTheme.textTertiary)
+                Spacer(minLength: 0)
+                sessionRing
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
+
+            Divider().overlay(AppTheme.borderGreenTinted)
+
+            HStack(alignment: .top, spacing: 0) {
+                durationStat
+                statDivider
+                aiAppsStat
+                statDivider
+                todayStat
+            }
         }
-        .buttonStyle(.plain)
+        .cardStyle(greenTinted: true)
     }
 
-    private var thinkFirstMetadata: String {
-        let count = focusSessionStore.sessionCount(forLastDays: 7, kind: .thinkFirst)
-        guard count > 0 else { return "Not used this week" }
-        let avg = Int(focusSessionStore.averageSessionMinutes(forLastDays: 7, kind: .thinkFirst).rounded())
-        return "\(avg) min · \(count)x this week"
+    private var sessionTitle: String {
+        runningSession?.kind == .thinkFirst ? "Think First" : "Deep Work"
     }
 
-    private var aiBlockingMetadata: String {
-        guard appBlockingService.isAuthorized, appBlockingService.hasSelection else { return "Set a time limit" }
-        return "\(usageStore.settings.dailyMessageLimit) messages/day limit"
+    private var sessionSubtitle: String {
+        guard let session = runningSession else { return "Block distractions and stay focused." }
+        return session.kind == .thinkFirst ? "Think it through \u{2014} no AI yet." : "Your AI apps are blocked. Stay with it."
     }
 
-    private var aiFreePeriodsMetadata: String {
+    @ViewBuilder
+    private var sessionButton: some View {
+        if runningSession != nil {
+            Button(action: endSession) {
+                Text("End Session")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.textPrimary)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 14)
+                    .background(AppTheme.surfaceElevated)
+                    .overlay(Capsule().stroke(AppTheme.borderGreenTinted, lineWidth: 1))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        } else {
+            Button(action: startDeepWork) {
+                HStack(spacing: 10) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 14))
+                    Text("Start Session")
+                        .font(.headline)
+                }
+                .foregroundStyle(AppTheme.onAccentGreen)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 14)
+                .background(AppTheme.accentGreen)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var sessionRing: some View {
+        if let session = runningSession {
+            TimelineView(.periodic(from: Date(), by: 1)) { context in
+                let remaining = max(0, session.endsAt.timeIntervalSince(context.date))
+                let total = TimeInterval(session.durationMinutes * 60)
+                ringBody(progress: total > 0 ? remaining / total : 0) {
+                    Text(Self.countdown(remaining))
+                        .scaledFont(size: 26, weight: .bold, design: .rounded)
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .monospacedDigit()
+                }
+            }
+        } else {
+            ringBody(progress: 1) {
+                VStack(spacing: 0) {
+                    Text("\(deepWorkMinutes)")
+                        .scaledFont(size: 30, weight: .bold, design: .rounded)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text("min")
+                        .font(.appBody)
+                        .foregroundStyle(AppTheme.textSecondary)
+                }
+            }
+        }
+    }
+
+    private func ringBody<Center: View>(progress: Double, @ViewBuilder center: () -> Center) -> some View {
+        ProgressRing(progress: progress, lineWidth: 10)
+            .frame(width: 118, height: 118)
+            .overlay(center())
+    }
+
+    private static func countdown(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds)
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+
+    // MARK: Stats row
+
+    private var statDivider: some View {
+        Rectangle()
+            .fill(AppTheme.borderGreenTinted)
+            .frame(width: 1, height: 40)
+            .padding(.top, 2)
+    }
+
+    private func stat(icon: String, value: String, caption: String, captionColor: Color = AppTheme.textSecondary) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .light))
+                .foregroundStyle(AppTheme.accentGreen)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(value)
+                    .scaledFont(size: 15, weight: .medium)
+                    .foregroundStyle(AppTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(caption)
+                    .font(.appCaption)
+                    .foregroundStyle(captionColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .accessibilityElement(children: .combine)
+    }
+
+    // Tap to change how long Deep Work runs; locked while a session is underway.
+    private var durationStat: some View {
+        Menu {
+            ForEach(Self.durationChoices, id: \.self) { minutes in
+                Button("\(minutes) min") { deepWorkMinutes = minutes }
+            }
+        } label: {
+            stat(icon: "clock", value: "\(runningSession?.durationMinutes ?? deepWorkMinutes) min", caption: "Duration")
+        }
+        .disabled(runningSession != nil)
+        .accessibilityHint(runningSession == nil ? "Choose how long the session runs" : "")
+    }
+
+    private var aiAppsAreSetUp: Bool { appBlockingService.isAuthorized && appBlockingService.hasSelection }
+
+    @ViewBuilder
+    private var aiAppsStat: some View {
+        if aiAppsAreSetUp {
+            stat(icon: "iphone", value: "AI apps", caption: "Blocked")
+        } else {
+            // Nothing to block until Screen Time access and apps are set up in Profile.
+            Button { router.selectedTab = .profile } label: {
+                stat(icon: "iphone", value: "AI apps", caption: "Not set up", captionColor: AppTheme.accentYellow)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Profile to choose your AI apps")
+        }
+    }
+
+    private var todayStat: some View {
+        stat(
+            icon: "scope",
+            value: usageStore.isMeasuring ? "No limits" : "\(usageStore.remaining) left",
+            caption: "Today"
+        )
+    }
+
+    // MARK: Tools
+
+    private var tools: [SettingsRowItem] {
+        [
+            SettingsRowItem(icon: "scope", title: "Focus Timer", subtitle: "Start a focused session") {
+                showingFocusTimer = true
+            },
+            SettingsRowItem(icon: "brain", title: "Think First", subtitle: "Pause and reflect before using AI") {
+                showingThinkFirst = true
+            },
+            SettingsRowItem(icon: "calendar", title: "AI-Free Periods", subtitle: aiFreePeriodsSubtitle) {
+                showingAIFreePeriods = true
+            },
+            SettingsRowItem(icon: "square.and.pencil", title: "Log Manual Work", subtitle: "Record work you did without AI") {
+                showingLogSheet = true
+            },
+        ]
+    }
+
+    private var aiFreePeriodsSubtitle: String {
         let schedule = scheduleStore.schedule
-        guard schedule.isEnabled, schedule.isValid, !schedule.activeWeekdays.isEmpty else { return "Set a schedule" }
+        guard schedule.isEnabled, schedule.isValid, !schedule.activeWeekdays.isEmpty else { return "Schedule no-AI time in your day" }
         let days = (1...7).filter { schedule.activeWeekdays.contains($0) }.map { FocusSchedule.weekdayLabel($0) }.joined(separator: " ")
-        return "\(days) · \(schedule.startTimeLabel)\u{2013}\(schedule.endTimeLabel)"
+        return "\(days) \u{00B7} \(schedule.startTimeLabel)\u{2013}\(schedule.endTimeLabel)"
     }
+
+    // MARK: Recent sessions
 
     private var recentSessionsSection: some View {
         let recent = focusSessionStore.recentHistory(limit: 3)
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Recent Sessions")
-                    .font(.statLabel)
-                    .foregroundStyle(AppTheme.textSecondary)
+                SectionLabel("Recent Sessions")
                 Spacer()
                 if !focusSessionStore.history.isEmpty {
-                    Button("View all") { showingHistory = true }
+                    Button { showingHistory = true } label: {
+                        HStack(spacing: 4) {
+                            Text("View all")
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 12, weight: .semibold))
+                        }
                         .font(.statLabel)
                         .foregroundStyle(AppTheme.accentGreen)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 4)
                 }
             }
 
             if recent.isEmpty {
-                Text("No sessions yet — start one above.")
+                Text("No sessions yet \u{2014} start one above.")
                     .font(.appCaption)
-                    .foregroundStyle(AppTheme.textTertiary)
+                    .foregroundStyle(AppTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
             } else {
@@ -230,41 +379,65 @@ struct FocusView: View {
                     ForEach(Array(recent.enumerated()), id: \.element.id) { index, record in
                         recentSessionRow(record)
                         if index < recent.count - 1 {
-                            Divider().overlay(AppTheme.border).padding(.leading, 46)
+                            Divider().overlay(Color.white.opacity(0.07)).padding(.leading, 62)
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
+                .background(AppTheme.surfaceElevated)
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppTheme.border, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }
     }
 
     private func recentSessionRow(_ record: FocusSessionRecord) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .strokeBorder(AppTheme.accentGreen, lineWidth: 1.5)
-                    .frame(width: 34, height: 34)
-                Image(systemName: record.kind == .thinkFirst ? "brain.head.profile" : "timer")
-                    .font(.system(size: 13))
-                    .foregroundStyle(AppTheme.accentGreen)
-            }
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 14) {
+            Image(systemName: record.kind == .thinkFirst ? "brain" : "timer")
+                .font(.system(size: 18, weight: .light))
+                .foregroundStyle(AppTheme.accentGreen)
+                .frame(width: 34, height: 34)
+                .overlay(Circle().stroke(AppTheme.accentGreen, lineWidth: 1.5))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(record.kind == .thinkFirst ? "Think First Session" : "Focus Timer")
-                    .scaledFont(size: 14, weight: .medium)
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppTheme.textPrimary)
-                Text("\(record.actualMinutes) min · \(record.completedAt.formatted(date: .abbreviated, time: .omitted))")
-                    .scaledFont(size: 11)
+                Text("\(record.actualMinutes) min \u{00B7} \(record.completedAt.formatted(date: .abbreviated, time: .omitted))")
+                    .font(.appCaption)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 16))
-                .foregroundStyle(AppTheme.accentGreen)
+            // Ending early still counts, but only a finished session gets the full check.
+            Image(systemName: record.wasFullyCompleted ? "checkmark.circle.fill" : "minus.circle")
+                .font(.system(size: 22))
+                .foregroundStyle(record.wasFullyCompleted ? AppTheme.accentGreen : AppTheme.textTertiary)
+                .accessibilityLabel(record.wasFullyCompleted ? "Completed" : "Ended early")
         }
-        .padding(.vertical, 8)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
+}
+
+// A session ending while its screen is open: finish it right then, instead of waiting for the
+// person to leave and come back. Only the screen that's actually showing does it, so the
+// "session complete" sheet appears on the screen they're looking at.
+extension View {
+    @MainActor
+    func onSessionExpiry(of store: FocusSessionStore, isVisible: Bool, perform: @escaping (FocusSessionRecord) -> Void) -> some View {
+        task(id: ExpiryKey(sessionID: store.activeSession?.id, isVisible: isVisible)) { @MainActor in
+            guard isVisible, let session = store.activeSession else { return }
+            let wait = session.endsAt.timeIntervalSinceNow
+            if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000) + 300_000_000) }
+            guard !Task.isCancelled, let finished = store.refreshIfExpired() else { return }
+            perform(finished)
+        }
+    }
+}
+
+private struct ExpiryKey: Equatable {
+    let sessionID: UUID?
+    let isVisible: Bool
 }
 
 #Preview {
@@ -277,4 +450,5 @@ struct FocusView: View {
         .environmentObject(UserProfileStore())
         .environmentObject(AppBlockingService())
         .environmentObject(FocusScheduleStore())
+        .environmentObject(TabRouter())
 }

@@ -1,9 +1,10 @@
 import SwiftUI
 
-// "Build deep focus without distractions" — a plain duration timer, no reason-for-AI gate
-// (unlike Think First, this isn't about justifying AI access, just uninterrupted work time).
-// Runs through the same FocusSessionStore/FocusSession machinery with kind: .timer and a fixed
-// neutral FocusReason, since the model always carries one but this flow has no real use for it.
+// Deep Work, with the length and kind of work chosen up front — a plain duration timer, no
+// reason-for-AI gate (unlike Think First, this isn't about getting AI access, just uninterrupted
+// work time). The AI apps stay blocked until it ends. Runs through the same
+// FocusSessionStore/FocusSession machinery with kind: .timer and a fixed neutral FocusReason,
+// since the model always carries one but this flow has no real use for it.
 struct FocusTimerView: View {
     @EnvironmentObject private var usageStore: UsageStore
     @EnvironmentObject private var activityStore: ActivityStore
@@ -13,16 +14,25 @@ struct FocusTimerView: View {
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @Environment(\.dismiss) private var dismiss
 
-    @State private var selectedDuration = 25
+    // Shared with the Focus tab's big card, so both show the same length.
+    @AppStorage("odin.deepWorkMinutes") private var selectedDuration = 25
     @State private var selectedCategory: ActivityCategory?
     @State private var completedSession: FocusSessionRecord?
+    @State private var isVisible = false
 
     private static let presets = [15, 25, 45, 60]
+
+    private var activeSession: FocusSession? {
+        guard let session = focusSessionStore.activeSession, focusSessionStore.isActive, session.kind == .timer else { return nil }
+        return session
+    }
+
+    private var aiAppsAreSetUp: Bool { appBlockingService.isAuthorized && appBlockingService.hasSelection }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let session = focusSessionStore.activeSession, focusSessionStore.isActive, session.kind == .timer {
+                if let session = activeSession {
                     activeSessionCard(session)
                 } else {
                     startCard
@@ -34,14 +44,43 @@ struct FocusTimerView: View {
         .navigationTitle("Focus Timer")
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
+        .bottomActionBar {
+            if activeSession != nil {
+                SecondaryButton(title: "End session", action: endSession)
+            } else {
+                PrimaryButton(title: "Start timer", action: start)
+            }
+        }
         .sheet(item: $completedSession) { SessionCompleteSheet(record: $0) }
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+        .onSessionExpiry(of: focusSessionStore, isVisible: isVisible) { finishSession($0) }
     }
 
+    private func start() {
+        FocusSessionActions.start(
+            kind: .timer, reason: .other, category: selectedCategory, minutes: selectedDuration,
+            focusSessionStore: focusSessionStore, appBlockingService: appBlockingService
+        )
+        selectedCategory = nil
+    }
+
+    private func endSession() {
+        guard let finished = FocusSessionActions.end(
+            focusSessionStore: focusSessionStore,
+            usageStore: usageStore, activityStore: activityStore, challengeStore: challengeStore,
+            xpStore: xpStore, appBlockingService: appBlockingService
+        ) else { return }
+        completedSession = finished
+    }
+
+    // A session that ran out while this screen was open (or was found expired when it came back).
     private func finishSession(_ finished: FocusSessionRecord) {
-        activityStore.logDeepWorkCompleted(minutes: finished.actualMinutes, category: finished.category)
-        xpStore.award(max(5, finished.actualMinutes / 2), reason: "Focus timer")
-        appBlockingService.restoreAfterFocusSession()
-        challengeStore.checkForCompletions(usageStore: usageStore, activityStore: activityStore, xpStore: xpStore)
+        FocusSessionActions.complete(
+            finished,
+            usageStore: usageStore, activityStore: activityStore, challengeStore: challengeStore,
+            xpStore: xpStore, appBlockingService: appBlockingService
+        )
         completedSession = finished
     }
 
@@ -51,16 +90,19 @@ struct FocusTimerView: View {
                 Circle()
                     .fill(AppTheme.accentGreenDim)
                     .frame(width: 56, height: 56)
-                Image(systemName: "timer")
+                Image(systemName: "scope")
                     .font(.system(size: 22))
                     .foregroundStyle(AppTheme.accentGreen)
+                    .accessibilityHidden(true)
             }
 
             VStack(spacing: 6) {
                 Text("Build deep focus.")
                     .font(.screenTitle)
                     .foregroundStyle(AppTheme.textPrimary)
-                Text("Pick a length and work without distractions — no reason needed, just time.")
+                Text(aiAppsAreSetUp
+                     ? "Pick a length and work without distractions. Your AI apps stay blocked until the timer ends."
+                     : "Pick a length and work without distractions \u{2014} no reason needed, just time.")
                     .font(.appBody)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -84,6 +126,8 @@ struct FocusTimerView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("\(minutes) minutes")
+                        .accessibilityAddTraits(selectedDuration == minutes ? .isSelected : [])
                     }
                 }
             }
@@ -108,20 +152,12 @@ struct FocusTimerView: View {
                                     .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(selectedCategory == category ? .isSelected : [])
                         }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            PrimaryButton(title: "Start timer") {
-                focusSessionStore.start(reason: .other, category: selectedCategory, durationMinutes: selectedDuration, kind: .timer)
-                appBlockingService.liftForFocusSession()
-                if let session = focusSessionStore.activeSession {
-                    Task { await FocusNotificationService.scheduleEnd(at: session.endsAt, minutes: session.durationMinutes) }
-                }
-                selectedCategory = nil
-            }
         }
         .cardStyle()
     }
@@ -137,6 +173,8 @@ struct FocusTimerView: View {
                         Text(formattedCountdown(remaining))
                             .font(.heroNumber)
                             .foregroundStyle(AppTheme.textPrimary)
+                            .minimumScaleFactor(0.6)
+                            .monospacedDigit()
                     )
             }
 
@@ -144,17 +182,10 @@ struct FocusTimerView: View {
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
 
-            if appBlockingService.isAuthorized && appBlockingService.hasSelection {
-                Text("Selected AI apps are unshielded for this session.")
+            if aiAppsAreSetUp {
+                Text("Your AI apps are blocked until the timer ends.")
                     .font(.appCaption)
-                    .foregroundStyle(AppTheme.textTertiary)
-            }
-
-            SecondaryButton(title: "End session") {
-                FocusNotificationService.cancel()
-                if let finished = focusSessionStore.end() {
-                    finishSession(finished)
-                }
+                    .foregroundStyle(AppTheme.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)

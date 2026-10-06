@@ -5,10 +5,15 @@ import DeviceActivity
 
 // Real Screen Time enforcement, split across two processes that both act on the same named
 // ManagedSettingsStore: this main-app service (immediate, foreground actions — picking apps,
-// authorizing, lifting/restoring the shield around a focus session) and MonitorExtension (a
-// separate DeviceActivityMonitor process that applies the shield once today's time budget is
-// used up, even if Odin is never opened). They coordinate through BlockingState, the one
-// piece of state stored in the shared App Group.
+// authorizing, starting a focus session, opening an access window) and MonitorExtension (a
+// separate DeviceActivityMonitor process that reacts when the day's time budget is used up or an
+// access window ends, even if Odin is never opened). They coordinate through BlockingState, the
+// state stored in the shared App Group, and decide what to do via ShieldPolicy.
+//
+// The model: with Screen Time access and apps chosen, the AI apps are "guarded" — opening one shows
+// a shield that asks you to think it through first. Doing so (in Odin) opens them for a short access
+// window, after which the shield returns. A focus session blocks them outright, and so does using
+// up the day's budget.
 //
 // iOS's Screen Time API has no concept of "messages sent" — DeviceActivityEvent thresholds are
 // measured in foreground TIME on the selected apps, not message counts. `minutesPerMessage`
@@ -28,6 +33,15 @@ final class AppBlockingService: ObservableObject {
     @Published var selection: FamilyActivitySelection = BlockingState.loadSelection() {
         didSet { BlockingState.saveSelection(selection) }
     }
+    /// Why the AI apps are shielded right now, or nil if they're open. Views read this.
+    @Published private(set) var shieldReason: ShieldReason?
+    /// The person's own switch: ask me to think first when I open these apps. On by default.
+    @Published var guardEnabled: Bool = BlockingState.guardPreference {
+        didSet {
+            BlockingState.setGuardPreference(guardEnabled)
+            refreshShield()
+        }
+    }
 
     private let store = ManagedSettingsStore(named: AppBlockingConstants.storeName)
     private let center = AuthorizationCenter.shared
@@ -41,12 +55,22 @@ final class AppBlockingService: ObservableObject {
         !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
     }
 
-    var isShieldActiveToday: Bool {
+    var isShieldUp: Bool { shieldReason != nil }
+
+    /// True once today's time budget has been used up (set by the Monitor extension).
+    var isBudgetUsedUp: Bool {
         BlockingState.isShieldActiveToday(day: AppBlockingConstants.todayKey())
+    }
+
+    /// While a focus session runs the apps can't be opened at all.
+    var isFocusSessionBlocking: Bool {
+        if case .focusSession = shieldReason { return true }
+        return false
     }
 
     init() {
         authorizationStatus = center.authorizationStatus
+        refreshShield()
     }
 
     func requestAuthorization() async {
@@ -57,6 +81,16 @@ final class AppBlockingService: ObservableObject {
             // authorizationStatus below reflects whichever it was; callers check that, not this.
         }
         authorizationStatus = center.authorizationStatus
+        refreshShield()
+    }
+
+    /// Brings the real shield in line with the current facts. Safe to call any time, and called on
+    /// launch and every return to the foreground — that's what puts a shield back when an access
+    /// window or focus session has ended while Odin was closed.
+    func refreshShield() {
+        authorizationStatus = center.authorizationStatus
+        BlockingState.setGuardActive(guardEnabled && isAuthorized && hasSelection)
+        recomputeShield()
     }
 
     /// Registers (or re-registers) today's schedule + threshold event. Call whenever the
@@ -89,11 +123,12 @@ final class AppBlockingService: ObservableObject {
             // Registration failed — commonly means the entitlement isn't in this build yet.
             // Nothing else to do here beyond what authorizationStatus already communicates.
         }
+        refreshShield()
     }
 
     func stopMonitoring() {
         deviceActivityCenter.stopMonitoring([AppBlockingConstants.activityName])
-        clearShield()
+        refreshShield()
     }
 
     /// Registers (or replaces) a recurring per-weekday shield window — one DeviceActivitySchedule
@@ -133,39 +168,84 @@ final class AppBlockingService: ObservableObject {
         recomputeShield()
     }
 
-    /// Applies or clears the shield to match the current union of reasons (over budget today,
-    /// or inside a scheduled window) — the single place both `applyFocusSchedule` and the
-    /// message-limit path funnel through, so neither one can clobber a shield the other still
-    /// justifies.
+    /// Applies or clears the shield to match what ShieldPolicy says right now — the single place
+    /// every path funnels through, so none of them can clobber a shield another still justifies.
     private func recomputeShield() {
-        if BlockingState.shouldShieldBeActive(day: AppBlockingConstants.todayKey()) {
-            applyShield()
-        } else {
-            clearShield()
-        }
+        let reason = BlockingState.currentShieldReason(day: AppBlockingConstants.todayKey())
+        if reason != nil { applyShield() } else { clearShield() }
+        if shieldReason != reason { shieldReason = reason }
     }
 
-    /// Immediate, foreground action — lifts the shield the instant a focus session starts,
-    /// rather than waiting on any DeviceActivity callback.
-    func liftForFocusSession() {
-        clearShield()
-    }
+    // MARK: Focus sessions
 
-    /// Called when a focus session ends. Only re-shields if a shield was already warranted
-    /// before the session started — either the daily budget was used up, or the session ran
-    /// into a scheduled protection window — a focus session shouldn't itself cause a shield
-    /// that wasn't otherwise warranted.
-    func restoreAfterFocusSession() {
+    /// A focus session (Deep Work or Think First) blocks the AI apps until it ends, and nothing can
+    /// open them in the meantime — it also closes any access window that was open.
+    func beginFocusSession(until end: Date) {
+        BlockingState.setFocusSessionEnd(end)
+        BlockingState.setAccessWindowEnd(nil)
+        deviceActivityCenter.stopMonitoring([AppBlockingConstants.accessWindowName])
         recomputeShield()
     }
 
-    /// An override grants extra unshielded time for the rest of today — extends whatever's
-    /// currently registered rather than replacing it, and clears any shield already applied.
+    /// Called when a session ends. The apps go back to whatever they were before — normally
+    /// guarded — a session doesn't itself leave them open.
+    func endFocusSession() {
+        BlockingState.setFocusSessionEnd(nil)
+        recomputeShield()
+    }
+
+    // MARK: Access windows
+
+    /// Opens the AI apps for `AIAccessGate.accessWindowMinutes` and arranges for the shield to come
+    /// back afterward, even if Odin is closed. Returns false if that couldn't be arranged — in that
+    /// case nothing is opened, because an access window that never closes would defeat the point.
+    @discardableResult
+    func grantAccessWindow() -> Bool {
+        // Nothing to open if nothing is shielded; not an error.
+        guard isAuthorized, hasSelection else { return true }
+        // A focus session can't be talked out of.
+        if case .focusSession = shieldReason { return false }
+
+        let calendar = Calendar.current
+        let now = Date()
+        let start = calendar.dateInterval(of: .minute, for: now)?.start ?? now
+        let opens = AIAccessGate.accessWindowMinutes
+        // The registered schedule runs one minute past the advertised window so it's never shorter
+        // than DeviceActivity's 15-minute minimum.
+        guard let scheduleEnd = calendar.date(byAdding: .minute, value: opens + 1, to: start),
+              let windowEnd = calendar.date(byAdding: .minute, value: opens, to: start) else { return false }
+
+        let fields: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute]
+        let schedule = DeviceActivitySchedule(
+            intervalStart: calendar.dateComponents(fields, from: start),
+            intervalEnd: calendar.dateComponents(fields, from: scheduleEnd),
+            repeats: false
+        )
+        deviceActivityCenter.stopMonitoring([AppBlockingConstants.accessWindowName])
+        do {
+            try deviceActivityCenter.startMonitoring(AppBlockingConstants.accessWindowName, during: schedule)
+        } catch {
+            return false
+        }
+
+        BlockingState.setAccessWindowEnd(windowEnd)
+        recomputeShield()
+        return true
+    }
+
+    /// When the current access window closes, if one is open.
+    var accessWindowEnd: Date? {
+        guard let end = BlockingState.accessWindowEnd, end > Date() else { return nil }
+        return end
+    }
+
+    /// An override grants extra budget for the rest of today and opens the apps for a window.
     func extendForOverride(extraMinutes: Int) {
         let today = AppBlockingConstants.todayKey()
         let currentBudget = BlockingState.monitoredMinutesToday(day: today) ?? 0
-        clearShield()
+        BlockingState.setShieldActiveToday(false, day: today)
         startMonitoring(dailyLimitMinutes: currentBudget + extraMinutes)
+        grantAccessWindow()
     }
 
     private func applyShield() {
@@ -183,21 +263,10 @@ final class AppBlockingService: ObservableObject {
     }
 
     /// Checked on every foreground (see RootTabView's scenePhase handling) — non-nil means the
-    /// block screen's "I need this" was tapped and deferred here instead of granting access
-    /// itself (see ShieldActionExtension). The caller presents ThinkFirstReflectionView; access
-    /// is granted only if that flow actually completes, via grantAccessAfterReflection() below.
+    /// shield's "Think it through" was tapped (see ShieldActionExtension). The caller presents
+    /// ThinkFirstReflectionView; access is granted only if that flow actually completes, via
+    /// grantAccessWindow() above.
     func consumePendingReflection() -> PendingReflection? {
         BlockingState.consumePendingReflection()
-    }
-
-    /// Called only after ThinkFirstReflectionView's prompts are completed and the person chooses
-    /// to continue — clears both shield reasons for the rest of today. Neither the message-limit
-    /// schedule nor a weekday schedule will fire another `intervalDidStart` until their next
-    /// natural occurrence (tomorrow / next week), so this reads as "you thought about it, you
-    /// have access for now" rather than being re-shielded moments later.
-    func grantAccessAfterReflection() {
-        BlockingState.setShieldActiveToday(false, day: AppBlockingConstants.todayKey())
-        BlockingState.setScheduleShieldActive(false)
-        clearShield()
     }
 }

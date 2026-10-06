@@ -8,9 +8,8 @@ import SwiftUI
 // sub-tab, MockLeaderboardService-backed) and was removed outright at the product owner's request
 // rather than just hidden.
 //
-// Also owns presenting ThinkFirstReflectionView — the real iOS block screen can foreground this
-// app from any tab (ShieldActionExtension responds `.defer`), so that check lives here rather
-// than on any one tab's view.
+// Also owns presenting ThinkFirstReflectionView — opening Odin after tapping "Think it through"
+// on the shield can land on any tab, so that check lives here rather than on any one tab's view.
 struct RootTabView: View {
     @EnvironmentObject private var usageStore: UsageStore
     @EnvironmentObject private var activityStore: ActivityStore
@@ -20,6 +19,7 @@ struct RootTabView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var reflectionSession: PendingReflectionSession?
+    @State private var accessFailed = false
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -52,33 +52,45 @@ struct RootTabView: View {
             OnboardingView()
         }
         .fullScreenCover(item: $reflectionSession) { session in
-            ThinkFirstReflectionView(target: session.target) { outcome in
+            ThinkFirstReflectionView(target: session.target, access: session.access) { outcome in
                 handle(outcome)
                 reflectionSession = nil
             }
         }
+        .alert("Couldn\u{2019}t open your AI apps", isPresented: $accessFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Odin couldn\u{2019}t set up the timer that closes them again, so they stay blocked. Check that Screen Time access is on, then try again.")
+        }
         .onAppear { checkForPendingReflection() }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
+            // Puts the shield back if an access window or focus session ended while Odin was closed.
+            appBlockingService.refreshShield()
             checkForPendingReflection()
         }
     }
 
-    // The shield defers here (see ShieldActionExtension) whenever "I need this" is tapped on the
-    // real iOS block screen, which can foreground the app from any tab — checked on both cold
-    // launch (onAppear) and every return-to-foreground (scenePhase), not just Home's onAppear,
-    // since that only fires when Home itself is the visible tab.
+    // The shield flags a pending reflection (see ShieldActionExtension) when "Think it through" is
+    // tapped, and the person then opens Odin — from the notification it sends, or on their own.
+    // Checked on both cold launch (onAppear) and every return-to-foreground (scenePhase), not just
+    // Home's onAppear, since that only fires when Home itself is the visible tab.
     private func checkForPendingReflection() {
         guard reflectionSession == nil, let pending = appBlockingService.consumePendingReflection() else { return }
-        reflectionSession = PendingReflectionSession(target: pending.target)
+        reflectionSession = PendingReflectionSession(
+            target: pending.target,
+            access: FocusSessionActions.accessDecision(usageStore: usageStore, appBlockingService: appBlockingService)
+        )
     }
 
     private func handle(_ outcome: ThinkFirstReflectionView.Outcome?) {
         switch outcome {
         case .continuedToApp(let bestGuess):
+            guard FocusSessionActions.openAIAccess(usageStore: usageStore, appBlockingService: appBlockingService) else {
+                accessFailed = true
+                return
+            }
             Analytics.track(.thinkFirstOutcome, ["outcome": "continued_to_app"])
-            appBlockingService.grantAccessAfterReflection()
-            usageStore.recordMessage(siteId: "other")
             activityStore.logThinkFirstCompleted(bestGuess: bestGuess)
             xpStore.award(5, reason: "Explained your thinking before asking AI")
         case .resolvedWithoutAI(let bestGuess):
@@ -94,6 +106,7 @@ struct RootTabView: View {
 struct PendingReflectionSession: Identifiable {
     let id = UUID()
     let target: PendingReflectionTarget?
+    let access: AIAccessGate.Decision
 }
 
 #Preview {

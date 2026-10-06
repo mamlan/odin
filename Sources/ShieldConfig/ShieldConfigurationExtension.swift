@@ -2,14 +2,13 @@ import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
-// Replaces Apple's generic gray "Time Limit Reached" screen with Odin's own, for every
-// surface the shield can appear on: a shielded app, a shielded app reached via a category, and
-// a shielded website (Safari). All four share one configuration except for the title/subtitle,
-// which now varies by *why* the shield is up (BlockingState.isScheduleShieldActive) — a schedule
-// window and a used-up daily budget are different situations and shouldn't read the same way.
-// Nothing else varies by which specific app/site was opened — ManagedSettingsStore's
-// Application/WebDomain tokens carry no human-readable name Odin could show anyway (Apple
-// deliberately doesn't expose one to third-party code, to keep Family Controls privacy-preserving).
+// Replaces Apple's generic gray block screen with Odin's own, for every surface the shield can
+// appear on: a shielded app, a shielded app reached via a category, and a shielded website
+// (Safari). All four share one configuration. What it says depends on *why* the shield is up
+// (ShieldPolicy): guarded by default ("Think first"), today's budget used up, a scheduled AI-free
+// period, or a running focus session (which offers no way around it). Nothing varies by which
+// app or site was opened — Application/WebDomain tokens carry no human-readable name Odin could
+// show anyway (Apple deliberately doesn't expose one to third-party code).
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     override func configuration(shielding application: Application) -> ShieldConfiguration {
         Self.configuration
@@ -28,29 +27,31 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     private static var configuration: ShieldConfiguration {
-        let isSchedule = BlockingState.isScheduleShieldActive()
+        // The shield can briefly outlive its reason (an access window that just ended and hasn't
+        // been re-applied yet); the guarded wording is the safe default then.
+        let reason = BlockingState.currentShieldReason(day: AppBlockingConstants.todayKey()) ?? .guarded
+        let copy = ShieldCopy.make(for: reason)
+
+        let background = UIColor(red: 0.031, green: 0.031, blue: 0.035, alpha: 1)
+        let green = UIColor(red: 0.133, green: 0.851, blue: 0.478, alpha: 1)
+        let onGreen = UIColor(red: 0.024, green: 0.067, blue: 0.043, alpha: 1)
+
+        let icon: String
+        switch reason {
+        case .focusSession: icon = "timer"
+        case .budgetUsedUp: icon = "hourglass"
+        case .scheduledFocus: icon = "clock.badge.checkmark"
+        case .guarded: icon = "brain"
+        }
+
         return ShieldConfiguration(
-            backgroundColor: UIColor(red: 0.039, green: 0.039, blue: 0.043, alpha: 1),
-            icon: UIImage(systemName: isSchedule ? "clock.badge.checkmark" : "target"),
-            title: ShieldConfiguration.Label(
-                text: isSchedule ? "This is your scheduled focus time" : "Today's AI budget is used up",
-                color: .white
-            ),
-            subtitle: ShieldConfiguration.Label(
-                text: isSchedule
-                    ? "Odin is protecting this block of time. Start a focus session, or tap below for a one-time exception."
-                    : "Start a focus session in Odin, or tap below for a one-time exception.",
-                color: UIColor.white.withAlphaComponent(0.65)
-            ),
-            primaryButtonLabel: ShieldConfiguration.Label(
-                text: "I need this — continue",
-                color: UIColor(red: 0.063, green: 0.129, blue: 0.059, alpha: 1)
-            ),
-            primaryButtonBackgroundColor: UIColor(red: 0.545, green: 0.831, blue: 0.314, alpha: 1),
-            secondaryButtonLabel: ShieldConfiguration.Label(
-                text: "Not now",
-                color: .white
-            )
+            backgroundColor: background,
+            icon: UIImage(systemName: icon)?.withTintColor(green, renderingMode: .alwaysOriginal),
+            title: ShieldConfiguration.Label(text: copy.title, color: .white),
+            subtitle: ShieldConfiguration.Label(text: copy.subtitle, color: UIColor.white.withAlphaComponent(0.65)),
+            primaryButtonLabel: copy.primaryButton.map { ShieldConfiguration.Label(text: $0, color: onGreen) },
+            primaryButtonBackgroundColor: green,
+            secondaryButtonLabel: ShieldConfiguration.Label(text: copy.secondaryButton, color: .white)
         )
     }
 }
