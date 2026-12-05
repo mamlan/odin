@@ -197,7 +197,7 @@ struct ProfileView: View {
 
     // MARK: Score data
 
-    // 60 days: the last 30 for the score, the 30 before for the "this month" comparisons.
+    // 60 days: the last 30 for the sub-scores, the 30 before for their comparisons.
     private func makeMetrics() -> ProfileMetrics {
         let calendar = Calendar.current
         let days: [DayActivity] = (0..<(ProfileMetrics.windowDays * 2)).map { offset in

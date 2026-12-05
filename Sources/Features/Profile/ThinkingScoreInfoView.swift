@@ -60,7 +60,7 @@ struct ThinkingScoreInfoView: View {
                     Text("On your Profile")
                         .font(.headline)
                         .foregroundStyle(AppTheme.textPrimary)
-                    Text("Home shows today\u{2019}s score. Profile shows the average of your daily scores over the last 30 days (days with nothing logged are skipped), and how that compares with the 30 days before.")
+                    Text("Home and Profile show the same number: today\u{2019}s score. Profile also shows the change since yesterday and a line of your recent daily scores. The four measures under it cover the last 30 days:")
                         .font(.appCaption)
                         .foregroundStyle(AppTheme.textSecondary)
                     bullet("Reasoning \u{2014} your latest Reasoning Assessment score, and the change since the one before")

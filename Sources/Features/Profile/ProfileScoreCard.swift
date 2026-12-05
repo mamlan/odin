@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The green card at the top of Profile: the 30-day Thinking Score with its trend, the four
+// The green card at the top of Profile: today's Thinking Score with its trend, the four 30-day
 // sub-scores, and the entry point to the Reasoning Assessment. See ProfileMetrics for what each
 // number means.
 struct ProfileScoreCard: View {
@@ -15,6 +15,10 @@ struct ProfileScoreCard: View {
                 VStack(spacing: 14) {
                     scoreHeader
                     Divider().overlay(AppTheme.borderGreenTinted)
+                    Text("Last 30 days")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     subScores
                 }
                 .contentShape(Rectangle())
@@ -42,10 +46,11 @@ struct ProfileScoreCard: View {
             return "\(name) \(value)\(change(measure.delta))"
         }
         let score = metrics.thinkingScore
-        let headline = score.value.map { "Thinking score \($0)\(change(score.delta))\(score.delta != nil ? " this month" : "")" }
+        let headline = score.value.map { "Thinking score today \($0)\(change(score.delta))\(score.delta != nil ? " since yesterday" : "")" }
             ?? "Thinking score: no data yet"
         return [
             headline,
+            "Over the last 30 days",
             part("Reasoning", metrics.reasoning),
             part("Reflection", metrics.reflection),
             part("Focus", metrics.focus),
@@ -66,7 +71,7 @@ struct ProfileScoreCard: View {
                     Text(metrics.thinkingScore.value.map(String.init) ?? "\u{2013}")
                         .font(.system(size: 44, weight: .bold, design: .rounded))
                         .foregroundStyle(AppTheme.textPrimary)
-                    monthChange
+                    dayChange
                 }
             }
             Spacer(minLength: 0)
@@ -81,7 +86,7 @@ struct ProfileScoreCard: View {
     }
 
     @ViewBuilder
-    private var monthChange: some View {
+    private var dayChange: some View {
         if let delta = metrics.thinkingScore.delta {
             VStack(alignment: .leading, spacing: 1) {
                 if delta == 0 {
@@ -97,16 +102,12 @@ struct ProfileScoreCard: View {
                     }
                     .foregroundStyle(delta > 0 ? AppTheme.accentGreen : AppTheme.accentYellow)
                 }
-                Text("this month")
+                Text("since yesterday")
                     .font(.appCaption)
                     .foregroundStyle(AppTheme.textSecondary)
             }
-        } else if metrics.thinkingScore.value != nil {
-            Text("last 30 days")
-                .font(.appCaption)
-                .foregroundStyle(AppTheme.textSecondary)
         } else {
-            Text("Log a focus\nsession to start")
+            Text("today")
                 .font(.appCaption)
                 .foregroundStyle(AppTheme.textSecondary)
         }

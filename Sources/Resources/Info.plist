@@ -32,6 +32,10 @@
 	<string>$(SUPPORT_EMAIL)</string>
 	<key>TermsURL</key>
 	<string>$(TERMS_URL)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

@@ -12,8 +12,20 @@ final class ProfileMetricsTests: XCTestCase {
         ProfileMetrics.compute(days: days, goalMinutes: goal, latestAssessment: latest, previousAssessment: previous)
     }
 
-    func testNoHistoryGivesNoNumbers() {
-        XCTAssertEqual(compute(days { _ in quiet }), ProfileMetrics())
+    func testNoHistoryHasOnlyTodaysScore() {
+        var expected = ProfileMetrics()
+        expected.thinkingScore = .init(value: 100, delta: nil)
+        XCTAssertEqual(compute(days { _ in quiet }), expected)
+    }
+
+    func testHeadlineIsTodaysScoreComparedWithYesterday() {
+        var history = days { _ in quiet }
+        history[0] = DayActivity(independentMinutes: 10, aiMinutes: 40)
+        history[1] = DayActivity(independentMinutes: 30)
+        let today = ThinkingScore.calculate(independentMinutes: 10, aiMinutes: 40)
+        let metrics = compute(history)
+        XCTAssertEqual(metrics.thinkingScore, .init(value: today, delta: today - 100))
+        XCTAssertEqual(metrics.trend, [100, Double(today)])
     }
 
     func testASingleDayHasAScoreButNoTrendOrComparison() {
@@ -63,15 +75,13 @@ final class ProfileMetricsTests: XCTestCase {
     func testChangesCompareAgainstThePreviousThirtyDays() {
         let history = days { $0 < 30 ? DayActivity(independentMinutes: 30) : DayActivity(aiMinutes: 45) }
         let metrics = compute(history)
-        XCTAssertEqual(metrics.thinkingScore.value, 100)
-        XCTAssertEqual(metrics.thinkingScore.delta, 67) // from 33
         XCTAssertEqual(metrics.aiDependence.delta, -100)
         XCTAssertEqual(metrics.focus.delta, 100)
     }
 
     func testShortHistoryHasNoComparison() {
         let history = days(20) { _ in DayActivity(independentMinutes: 10) }
-        XCTAssertNil(compute(history).thinkingScore.delta)
+        XCTAssertNil(compute(history).aiDependence.delta)
     }
 
     func testANewUserIsNotScoredAgainstDaysBeforeTheyStarted() {

@@ -39,6 +39,9 @@ targets:
         # The name under the icon and in Settings. The target is still OdinApp.
         CFBundleDisplayName: Odin
         CFBundleName: Odin
+        # Lets CloudKit's silent pushes wake the app to fetch changes made on another device.
+        UIBackgroundModes:
+          - remote-notification
         # Filled from Config/Secrets.xcconfig (see Config/Secrets.xcconfig.example); read at runtime
         # by AppConfig. Empty values disable the corresponding feature.
         PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
@@ -58,6 +61,9 @@ targets:
     entitlements:
       path: Sources/Resources/OdinApp.entitlements
       properties:
+        # Push Notifications, which CKSyncEngine needs. Xcode switches this to "production" itself
+        # when the app is exported for TestFlight or the App Store.
+        aps-environment: development
         com.apple.security.application-groups:
           - group.com.mishkatamlan.rethinkapp.shared
         com.apple.developer.family-controls: true

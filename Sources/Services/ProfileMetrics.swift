@@ -8,15 +8,18 @@ struct DayActivity: Equatable {
     var journaled = false
 
     var hasUsageData: Bool { independentMinutes > 0 || aiMinutes > 0 }
+    var thinkingScore: Int { ThinkingScore.calculate(independentMinutes: independentMinutes, aiMinutes: aiMinutes) }
     var isActive: Bool { hasUsageData || journaled }
 }
 
-// The numbers on Profile's Thinking Score card. All of them look at the last 30 days and compare
-// against the 30 before (the "↑ 8 this month"). Definitions — ThinkingScoreInfoView explains the
-// same ones to the user, so change them together:
+// The numbers on Profile's Thinking Score card. ThinkingScoreInfoView explains the same ones to
+// the user, so change them together:
 //
-//  Thinking Score  average of the daily Thinking Score (see ThinkingScore) over days with any
-//                  focus or AI time logged. Days with nothing logged are skipped, not scored.
+//  Thinking Score  today's score (see ThinkingScore), the same number Home shows; change is vs
+//                  yesterday, when anything was logged then.
+//
+// The rest look at the last 30 days and compare against the 30 before:
+//
 //  Reasoning       composite of the latest Reasoning Assessment; change is vs the one before it.
 //  Reflection      how often you journal: journaling on every other day scores 100.
 //  Focus           how close focus time gets to your daily thinking goal, averaged over the window.
@@ -35,7 +38,8 @@ struct ProfileMetrics: Equatable {
     var reflection = Measure()
     var focus = Measure()
     var aiDependence = Measure()
-    /// Daily scores (oldest first) for the sparkline; empty until there are at least two.
+    /// Daily scores for the sparkline, oldest first and ending with today; empty until there are
+    /// at least two.
     var trend: [Double] = []
 
     static let windowDays = 30
@@ -60,11 +64,20 @@ struct ProfileMetrics: Equatable {
         }
 
         var metrics = ProfileMetrics()
-        metrics.thinkingScore = measure(\.score)
+        let today = days.first ?? DayActivity()
+        let yesterday = days.dropFirst().first
+        metrics.thinkingScore = Measure(
+            value: today.thinkingScore,
+            delta: yesterday.flatMap { $0.hasUsageData ? today.thinkingScore - $0.thinkingScore : nil }
+        )
         metrics.reflection = measure(\.reflection)
         metrics.focus = measure(\.focus)
         metrics.aiDependence = measure(\.aiDependence)
-        metrics.trend = current.dailyScores.count >= 2 ? current.dailyScores : []
+        // Earlier days with nothing logged are left out; today always ends the line, so its last
+        // point matches the headline number.
+        let earlier = days.prefix(windowDays).dropFirst().reversed().filter(\.hasUsageData)
+        let series = (earlier + [today]).map { Double($0.thinkingScore) }
+        metrics.trend = series.count >= 2 ? series : []
         if let latestAssessment {
             metrics.reasoning = Measure(
                 value: Int(latestAssessment.rounded()),
@@ -90,19 +103,6 @@ struct ProfileMetrics: Equatable {
             } else {
                 trackedDays = nil
             }
-        }
-
-        // Oldest first, matching how a chart reads left to right.
-        var dailyScores: [Double] {
-            slice.reversed().filter(\.hasUsageData).map {
-                Double(ThinkingScore.calculate(independentMinutes: $0.independentMinutes, aiMinutes: $0.aiMinutes))
-            }
-        }
-
-        var score: Int? {
-            let scores = dailyScores
-            guard !scores.isEmpty else { return nil }
-            return Int((scores.reduce(0, +) / Double(scores.count)).rounded())
         }
 
         var reflection: Int? {

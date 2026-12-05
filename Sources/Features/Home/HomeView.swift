@@ -27,7 +27,7 @@ struct HomeView: View {
     // AI minutes are UsageStore's existing message-to-minutes estimate; independent minutes are
     // real logged focus-session time — no credit for manual-work *counts* here, since those don't
     // carry a real duration to add in honestly. See ThinkingScore for the smoothed formula.
-    private var aiMinutesToday: Int { usageStore.aiMinutesToday }
+    private var aiMinutesToday: Int { usageStore.aiMinutes(forDay: UsageStore.dayKey(for: Date())) }
     private var independentMinutesToday: Int { focusSessionStore.totalFocusMinutes(forLastDays: 1) }
 
     private var thinkingScore: Int {
@@ -194,7 +194,7 @@ struct HomeView: View {
             Text("Your baseline is \(usageStore.justMeasuredBaseline) messages a day")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
-            Text("Your daily limit is now \(usageStore.settings.dailyMessageLimit). Change either in Profile → Settings.")
+            Text("Your daily limit is now \(usageStore.settings.dailyMessageLimit). Change either on the Focus tab, under AI-Free Periods.")
                 .font(.appCaption)
                 .foregroundStyle(AppTheme.textSecondary)
             Button("Got it") { usageStore.dismissMeasurementResult() }
@@ -340,7 +340,7 @@ struct HomeView: View {
                 Text("\(category.rawValue) leveled up")
                     .font(.headline)
                     .foregroundStyle(AppTheme.textPrimary)
-                Text("You're now a \(title.lowercased()). See it in Profile → Progress.")
+                Text("You're now a \(title.lowercased()). To see it, open Profile and tap your Thinking Score.")
                     .font(.appCaption)
                     .foregroundStyle(AppTheme.textSecondary)
             }
