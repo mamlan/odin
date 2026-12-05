@@ -10,6 +10,7 @@ struct HomeView: View {
     @EnvironmentObject private var dailyQuestStore: DailyQuestStore
     @EnvironmentObject private var xpStore: XPStore
     @EnvironmentObject private var reviewStore: ReviewStore
+    @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var router: TabRouter
     @EnvironmentObject private var assessmentStore: AssessmentStore
     @State private var showingAssessmentIntro = false
@@ -104,10 +105,6 @@ struct HomeView: View {
                 if let reviewItem = todaysReviewItem {
                     reviewCard(reviewItem)
                 }
-
-                TodayAppsGrid(totals: usageStore.bySiteTotals(forLastDays: 1))
-
-                ActivityTimelineCard(events: activityStore.events(forDay: UsageStore.dayKey(for: Date())))
 
                 ContributionCalendarView()
             }
@@ -288,12 +285,13 @@ struct HomeView: View {
         HStack {
             Image(systemName: "target").foregroundStyle(AppTheme.accentGreen)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Focus session active — AI unlocked")
+                Text("Focus session active")
                     .font(.headline)
                     .foregroundStyle(AppTheme.textPrimary)
                 TimelineView(.periodic(from: Date(), by: 1)) { context in
                     let remaining = max(0, Int(session.endsAt.timeIntervalSince(context.date)))
-                    Text(String(format: "%02d:%02d left · %@", remaining / 60, remaining % 60, session.reason.rawValue))
+                    let blocked = appBlockingService.hasSelection && appBlockingService.isFocusSessionBlocking
+                    Text(String(format: "%02d:%02d left", remaining / 60, remaining % 60) + (blocked ? " \u{00B7} AI apps blocked" : ""))
                         .font(.appCaption)
                         .foregroundStyle(AppTheme.textSecondary)
                 }

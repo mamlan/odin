@@ -4,8 +4,8 @@ import Foundation
 // one, ask for AI access — in one place instead of copied into each screen. (They had drifted:
 // each screen did a slightly different subset.)
 //
-// There is one kind of session: pick a length and what you're working on or stuck on, and your AI
-// apps are blocked until it ends. Finish the whole thing and, if you still need AI, you can open
+// There is one kind of session: pick a length (and optionally a category), and your AI apps are
+// blocked until it ends. Finish the whole thing and, if you still need AI, you can open
 // the apps for a short window (see openAIAccess) — you gave it a real try first. (Sessions saved
 // before this was one flow may be tagged `.thinkFirst`; they're treated the same.)
 @MainActor

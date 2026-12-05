@@ -130,12 +130,6 @@ final class ActivityStore: ObservableObject {
         )
     }
 
-    func events(forDay dayKey: String) -> [ActivityEvent] {
-        events
-            .filter { UsageStore.dayKey(for: $0.timestamp, calendar: calendar) == dayKey }
-            .sorted { $0.timestamp < $1.timestamp }
-    }
-
     func events(forLastDays days: Int) -> [ActivityEvent] {
         guard let cutoff = calendar.date(byAdding: .day, value: -days + 1, to: startOfToday) else { return [] }
         return events.filter { $0.timestamp >= cutoff }

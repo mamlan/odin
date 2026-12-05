@@ -17,8 +17,9 @@ struct FocusView: View {
 
     // The length the big card starts, remembered between launches.
     @AppStorage("odin.deepWorkMinutes") private var deepWorkMinutes = 25
+    // Optional, and picked fresh for each session so an old choice doesn't tag unrelated work.
+    @State private var selectedCategory: ActivityCategory?
 
-    @State private var showingFocusTimer = false
     @State private var showingAIFreePeriods = false
     @State private var showingHistory = false
     @State private var showingLogSheet = false
@@ -47,7 +48,6 @@ struct FocusView: View {
             .toolbar(.hidden, for: .navigationBar)
             // Pushed, not sheeted — matches the back-chevron chrome each of these screens already
             // has, and gives the right slide-in-from-the-right / slide-back-to-the-right transition.
-            .navigationDestination(isPresented: $showingFocusTimer) { FocusTimerView() }
             .navigationDestination(isPresented: $showingAIFreePeriods) { FocusScheduleView() }
             .navigationDestination(isPresented: $showingHistory) { FocusHistoryView() }
             .sheet(isPresented: $showingLogSheet) { LogManualWorkSheet() }
@@ -82,9 +82,10 @@ struct FocusView: View {
 
     private func startDeepWork() {
         FocusSessionActions.start(
-            kind: .timer, reason: .other, category: nil, minutes: deepWorkMinutes,
+            kind: .timer, reason: .other, category: selectedCategory, minutes: deepWorkMinutes,
             focusSessionStore: focusSessionStore, appBlockingService: appBlockingService
         )
+        selectedCategory = nil
     }
 
     private func endSession() {
@@ -153,6 +154,8 @@ struct FocusView: View {
                 sessionRing
             }
 
+            categoryRow
+
             Divider().overlay(AppTheme.borderGreenTinted)
 
             HStack(alignment: .top, spacing: 0) {
@@ -169,7 +172,8 @@ struct FocusView: View {
     private var sessionTitle: String { "Deep Work" }
 
     private var sessionSubtitle: String {
-        runningSession == nil ? "Block distractions and stay focused." : "Your AI apps are blocked. Stay with it."
+        if runningSession == nil { return "Block distractions and stay focused." }
+        return aiAppsAreSetUp ? "Your AI apps are blocked. Stay with it." : "Stay with it."
     }
 
     @ViewBuilder
@@ -242,6 +246,54 @@ struct FocusView: View {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
+    // MARK: Category
+
+    // What the session is for. It's what lets a session count toward Progress's skills and effort
+    // cards. Chosen before starting; during a session it only shows, and only if one was chosen.
+    @ViewBuilder
+    private var categoryRow: some View {
+        if let session = runningSession {
+            if let category = session.category {
+                categoryLabel(value: category.rawValue, showsChevron: false)
+            }
+        } else {
+            Menu {
+                Picker("Category", selection: $selectedCategory) {
+                    Text("None").tag(ActivityCategory?.none)
+                    ForEach(ActivityCategory.allCases) { category in
+                        Text(category.rawValue).tag(Optional(category))
+                    }
+                }
+            } label: {
+                categoryLabel(value: selectedCategory?.rawValue ?? "Optional", showsChevron: true)
+            }
+            .accessibilityHint("Choose what this session is for")
+        }
+    }
+
+    private func categoryLabel(value: String, showsChevron: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text("Working on")
+                .font(.appBody)
+                .foregroundStyle(AppTheme.textSecondary)
+            Spacer(minLength: 8)
+            Text(value)
+                .scaledFont(size: 15, weight: .medium)
+                .foregroundStyle(AppTheme.textPrimary)
+            if showsChevron {
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppTheme.accentGreen)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(AppTheme.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Stats row
 
     private var statDivider: some View {
@@ -290,10 +342,19 @@ struct FocusView: View {
 
     private var aiAppsAreSetUp: Bool { appBlockingService.isAuthorized && appBlockingService.hasSelection }
 
+    // What the apps are doing right now, not just whether they've been set up.
+    private var aiAppsState: String {
+        switch appBlockingService.shieldReason {
+        case .focusSession, .budgetUsedUp, .scheduledFocus: return "Blocked"
+        case .guarded: return "Think first"
+        case nil: return "Open"
+        }
+    }
+
     @ViewBuilder
     private var aiAppsStat: some View {
         if aiAppsAreSetUp {
-            stat(icon: "iphone", value: "AI apps", caption: "Blocked")
+            stat(icon: "iphone", value: "AI apps", caption: aiAppsState)
         } else {
             // Nothing to block until Screen Time access and apps are set up in Profile.
             Button { router.selectedTab = .profile } label: {
@@ -316,9 +377,6 @@ struct FocusView: View {
 
     private var tools: [SettingsRowItem] {
         [
-            SettingsRowItem(icon: "scope", title: "Focus Timer", subtitle: "Set a length and what you're working on") {
-                showingFocusTimer = true
-            },
             SettingsRowItem(icon: "calendar", title: "AI-Free Periods", subtitle: aiFreePeriodsSubtitle) {
                 showingAIFreePeriods = true
             },

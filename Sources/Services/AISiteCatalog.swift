@@ -21,10 +21,10 @@ enum AISiteCatalog {
         "other": "Other AI app",
     ]
 
-    // No real brand assets bundled (and no attempt to reproduce anyone's actual logo — trademarked
-    // marks, not ours to draw) — each site gets a distinct solid color + SF Symbol glyph instead,
-    // styled as an app-icon-style squircle wherever it's shown (TodayAppsGrid, AppBreakdownCard).
-    // Distinctness is the goal here, not brand accuracy.
+    // Sites with a real logo in the asset catalog (AIIcon-<id>) show it; the rest fall back to a
+    // distinct solid color + SF Symbol glyph, as an app-icon-style squircle wherever it's shown
+    // (AppBreakdownCard, onboarding). To add a logo: drop an `AIIcon-<id>` image set
+    // into Assets.xcassets and add the id to `brandIconIds`.
     private static let accentColors: [String: Color] = [
         "chatgpt": Color(red: 0.09, green: 0.64, blue: 0.55),
         "claude": Color(red: 0.82, green: 0.47, blue: 0.24),
@@ -55,11 +55,19 @@ enum AISiteCatalog {
         "other": "questionmark.app.fill",
     ]
 
+    /// Ids that have a logo image set. Monochrome logos are stored white (they sit on a dark badge).
+    private static let brandIconIds: Set<String> = ["chatgpt", "claude", "copilot", "deepseek", "gemini", "grok", "perplexity"]
+
     // Display order for pickers; dictionary iteration order isn't stable.
     static let orderedIds = ["chatgpt", "claude", "gemini", "deepseek", "perplexity", "copilot", "meta-ai", "grok", "poe", "character-ai", "mistral"]
 
     static func displayName(for siteId: String) -> String {
         displayNames[siteId] ?? siteId
+    }
+
+    /// The asset name of the site's logo, or nil if it doesn't have one.
+    static func brandImageName(for siteId: String) -> String? {
+        brandIconIds.contains(siteId) ? "AIIcon-\(siteId)" : nil
     }
 
     static func accentColor(for siteId: String) -> Color {

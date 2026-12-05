@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The Think hub, laid out after the supplied mockup: a header with the streak, then Today's
-// Journal, Reflect, Daily Challenge and a "Your thinking" stats card. The practice categories
+// Journal, Daily Challenge and a "Your thinking" stats card. The practice categories
 // (Reading, Logic Games, Thought Experiments) follow underneath as Explore More.
 struct ThinkView: View {
     @EnvironmentObject private var puzzleStore: PuzzleStore
@@ -22,7 +22,6 @@ struct ThinkView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     journalCard
-                    reflectCard
                     dailyChallengeCard
                     yourThinkingCard
                     exploreSection
@@ -174,23 +173,6 @@ struct ThinkView: View {
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    // MARK: Reflect
-
-    private var reflectCard: some View {
-        Button {
-            showingJournal = true
-        } label: {
-            feature(
-                icon: "lightbulb",
-                label: "Reflect",
-                title: "Look back and learn",
-                detail: "Think about something you experienced, learned, or struggled with.",
-                footer: { EmptyView() }
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
     // MARK: Daily Challenge
 
     private var dailyChallengeCard: some View {
@@ -221,8 +203,8 @@ struct ThinkView: View {
         .buttonStyle(.plain)
     }
 
-    // Shared layout for the Reflect and Daily Challenge cards: a circled icon, a spaced caps label,
-    // a title, a description, an optional trailing control under it, and a chevron.
+    // Layout for the Daily Challenge card: a circled icon, a spaced caps label, a title, a
+    // description, a control under it, and a chevron.
     private func feature<Footer: View>(
         icon: String,
         label: String,

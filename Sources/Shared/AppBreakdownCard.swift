@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Shared between HomeView (today, via bySiteTotals(forLastDays: 1)) and ProgressStatsView's AI
-// Usage section (a selectable window) — same card, different window into UsageStore.bySiteTotals.
+// ProgressStatsView's AI Usage section: messages per app over a selectable window, from
+// UsageStore.bySiteTotals.
 struct AppBreakdownCard: View {
     let title: String
     let totals: [String: Int]
