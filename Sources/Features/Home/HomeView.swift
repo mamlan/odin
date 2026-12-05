@@ -45,31 +45,6 @@ struct HomeView: View {
             : "AI did more of today's thinking than you did — a focus session can shift that."
     }
 
-    private var yesterdayKey: String {
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
-        return UsageStore.dayKey(for: yesterday)
-    }
-
-    // nil (no arrow shown) when yesterday had nothing to compare against, rather than a
-    // meaningless divide-by-zero percentage.
-    private var aiUsageDeltaPercent: Int? {
-        let yesterday = usageStore.aiMinutes(forDay: yesterdayKey)
-        guard yesterday > 0 else { return nil }
-        return Int((Double(aiMinutesToday - yesterday) / Double(yesterday)) * 100)
-    }
-
-    private var independentDeltaPercent: Int? {
-        let yesterday = focusSessionStore.totalFocusMinutes(forLastDays: 1, offsetDays: 1)
-        guard yesterday > 0 else { return nil }
-        return Int((Double(independentMinutesToday - yesterday) / Double(yesterday)) * 100)
-    }
-
-    private func formattedMinutes(_ minutes: Int) -> String {
-        let hours = minutes / 60
-        let mins = minutes % 60
-        return hours > 0 ? "\(hours)h \(mins)m" : "\(mins)m"
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -180,23 +155,6 @@ struct HomeView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
 
-            HStack(spacing: 12) {
-                deltaStatCard(
-                    label: "AI usage",
-                    value: formattedMinutes(aiMinutesToday),
-                    deltaPercent: aiUsageDeltaPercent,
-                    goodWhenNegative: true
-                )
-                deltaStatCard(
-                    label: "Independent thinking",
-                    value: formattedMinutes(independentMinutesToday),
-                    deltaPercent: independentDeltaPercent,
-                    goodWhenNegative: false
-                )
-            }
-
-            thinkingGoalCard
-
             // effectiveLimit is a 999 sentinel while measuring (limits are off), so "N of 999"
             // would be nonsense — the baseline card below explains that week instead.
             if !usageStore.isMeasuring {
@@ -209,76 +167,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-    }
-
-    // The goal picked in onboarding (editable in Profile -> Account), measured against the same
-    // "independent thinking" minutes shown above: completed focus-session time today.
-    private var thinkingGoalCard: some View {
-        let goal = max(1, profile.dailyThinkingGoalMinutes)
-        let done = independentMinutesToday
-        let reached = done >= goal
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Daily thinking goal")
-                    .font(.statLabel)
-                    .foregroundStyle(AppTheme.textSecondary)
-                Spacer()
-                if reached {
-                    Label("Reached", systemImage: "checkmark.circle.fill")
-                        .font(.statLabel)
-                        .foregroundStyle(AppTheme.accentGreen)
-                } else {
-                    Text("\(done) of \(goal) min")
-                        .font(.statLabel)
-                        .foregroundStyle(AppTheme.textPrimary)
-                }
-            }
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
-                    Capsule()
-                        .fill(AppTheme.accentGreen)
-                        .frame(width: geometry.size.width * min(1, Double(done) / Double(goal)))
-                }
-            }
-            .frame(height: 6)
-            .animation(.easeOut(duration: 0.4), value: done)
-            Text(reached
-                 ? "You\u{2019}ve hit today\u{2019}s goal. Anything more is a bonus."
-                 : done == 0
-                    ? "A focus session in the Focus tab counts toward it."
-                    : "\(goal - done) more min to reach today\u{2019}s goal.")
-                .scaledFont(size: 11)
-                .foregroundStyle(AppTheme.textTertiary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Daily thinking goal")
-        .accessibilityValue(reached ? "Reached. \(done) of \(goal) minutes" : "\(done) of \(goal) minutes")
-    }
-
-    private func deltaStatCard(label: String, value: String, deltaPercent: Int?, goodWhenNegative: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(.statLabel)
-                .foregroundStyle(AppTheme.textSecondary)
-            Text(value)
-                .scaledFont(size: 20, weight: .bold, design: .rounded)
-                .foregroundStyle(AppTheme.textPrimary)
-            if let deltaPercent, deltaPercent != 0 {
-                let isGood = goodWhenNegative ? deltaPercent < 0 : deltaPercent > 0
-                HStack(spacing: 3) {
-                    Image(systemName: deltaPercent < 0 ? "arrow.down" : "arrow.up")
-                        .font(.system(size: 9, weight: .bold))
-                    Text("\(abs(deltaPercent))%")
-                        .scaledFont(size: 11, weight: .semibold)
-                }
-                .foregroundStyle(isGood ? AppTheme.accentGreen : AppTheme.accentRed)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
     }
 
     private func focusBanner(_ session: FocusSession) -> some View {
