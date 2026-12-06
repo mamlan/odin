@@ -55,6 +55,10 @@ final class AppBlockingService: ObservableObject {
         !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
     }
 
+    /// True while Odin is really set up to stop AI apps: Screen Time allowed, apps chosen, and the
+    /// person's own switch on. The Thinking Score only counts days lived like this.
+    var isGuarding: Bool { guardEnabled && isAuthorized && hasSelection }
+
     var isShieldUp: Bool { shieldReason != nil }
 
     /// True once today's time budget has been used up (set by the Monitor extension).

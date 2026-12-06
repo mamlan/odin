@@ -48,6 +48,7 @@ struct LogicGamesView: View {
 
 private struct LogicGameSolveView: View {
     let puzzle: Puzzle
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @Environment(\.dismiss) private var dismiss
     @State private var answerText = ""
     @State private var outcome: Outcome?
@@ -150,6 +151,8 @@ private struct LogicGameSolveView: View {
         let isCorrect = PuzzleAnswerMatcher.isCorrect(answerText, for: puzzle)
         outcome = isCorrect ? .correct : .incorrect
         if isCorrect {
+            // checkAnswer does nothing once the answer is shown, so this is their own solve.
+            scoreLog.recordPuzzle()
             fieldFocused = false
         } else {
             wrongAttempts += 1
@@ -160,5 +163,6 @@ private struct LogicGameSolveView: View {
 #Preview {
     NavigationStack {
         LogicGamesView()
+            .environmentObject(ScoreLogStore())
     }
 }

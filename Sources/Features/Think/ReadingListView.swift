@@ -84,6 +84,7 @@ struct ReadingListView: View {
 private struct ReadingPassageDetailView: View {
     let passage: ReadingContent
     @EnvironmentObject private var progress: ReadingProgress
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @Environment(\.dismiss) private var dismiss
     @State private var selectedIndex: [String: Int] = [:]
     @State private var revealed: Set<String> = []
@@ -120,7 +121,9 @@ private struct ReadingPassageDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
         .onChange(of: revealed) { _, answered in
-            if answered.count == passage.questions.count { progress.markCompleted(passage.id) }
+            guard answered.count == passage.questions.count else { return }
+            progress.markCompleted(passage.id)
+            scoreLog.recordReading()
         }
     }
 
@@ -212,5 +215,6 @@ private struct ReadingPassageDetailView: View {
         ReadingListView()
             .environmentObject(ContentService())
             .environmentObject(ReadingProgress())
+            .environmentObject(ScoreLogStore())
     }
 }

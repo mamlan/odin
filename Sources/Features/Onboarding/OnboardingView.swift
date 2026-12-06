@@ -367,7 +367,7 @@ struct OnboardingView: View {
             if !body.isEmpty { body += "\n\n" }
             body += "What I currently think:\n\(thought)"
         }
-        journalStore.add(title: "My first thought", body: body, category: .reflections)
+        journalStore.add(title: JournalEntry.firstThoughtTitle, body: body, category: .reflections)
     }
 
     // MARK: Finish

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The green card at the top of Profile: today's Thinking Score with its trend, the four 30-day
+// The green card at the top of Profile: the current Thinking Score with its trend, the four 30-day
 // sub-scores, and the entry point to the Reasoning Assessment. See ProfileMetrics for what each
 // number means.
 struct ProfileScoreCard: View {
@@ -46,7 +46,7 @@ struct ProfileScoreCard: View {
             return "\(name) \(value)\(change(measure.delta))"
         }
         let score = metrics.thinkingScore
-        let headline = score.value.map { "Thinking score today \($0)\(change(score.delta))\(score.delta != nil ? " since yesterday" : "")" }
+        let headline = score.value.map { "Thinking score \($0)\(change(score.delta))\(score.delta != nil ? " since yesterday" : "")" }
             ?? "Thinking score: no data yet"
         return [
             headline,

@@ -1,8 +1,8 @@
 import SwiftUI
 
-// "Thinking Score — How it's calculated". Describes the real formulas in Services/ThinkingScore.swift
-// (the daily score) and Services/ProfileMetrics.swift (the Profile card), not a marketing gloss —
-// if either changes, this copy needs to move with it.
+// "Thinking Score — How it's calculated". Describes the real rules in Services/ThinkingScore.swift
+// (the score) and Services/ProfileMetrics.swift (the Profile card), not a marketing gloss — if
+// either changes, this copy needs to move with it.
 struct ThinkingScoreInfoView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -13,7 +13,7 @@ struct ThinkingScoreInfoView: View {
                     Image(systemName: "gauge.with.dots.needle.67percent")
                         .font(.system(size: 32))
                         .foregroundStyle(AppTheme.accentGreen)
-                    Text("Each day\u{2019}s Thinking Score compares two numbers: minutes spent thinking independently, and minutes spent using AI.")
+                    Text("Everyone starts at 70. Your score grows on days when you think for yourself and keep AI use in check.")
                         .font(.appBody)
                         .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -21,46 +21,35 @@ struct ThinkingScoreInfoView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("The formula")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    Text("(independent minutes + 20) ÷ (independent minutes + 20 + AI minutes beyond 5) × 100")
-                        .scaledFont(size: 13, weight: .semibold, design: .monospaced)
-                        .foregroundStyle(AppTheme.accentGreen)
-                    Text("Not a plain ratio — two adjustments keep it from swinging to extremes on a single data point.")
-                        .font(.appCaption)
-                        .foregroundStyle(AppTheme.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
+                section("A day that counts", bullets: [
+                    "Keep AI blocking on: Screen Time allowed, your AI apps chosen and \u{201C}Think first\u{201D} switched on",
+                    "Write a journal entry of at least a few words",
+                    "Stay within your AI limit: your daily message limit, up to 15 openings",
+                    "That earns 1 point",
+                ])
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Why it doesn't crash to 0")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    bullet("The first 5 minutes of AI use each day are free — a quick consult doesn't count against you at all")
-                    bullet("A 20-minute head start is added to your independent side, so the score starts near 100 and only drops once AI use clearly outweighs it")
-                    bullet("That head start matters less the more real independent time you log — it's a cushion for early in the day, not a permanent boost")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
+                section("Boosts", bullets: [
+                    "Solving a puzzle adds 0.5",
+                    "Finishing a reading passage and its questions adds 0.5",
+                    "Each counts once a day, and only on a day that counts",
+                ])
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("What raises it")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    bullet("Completing focus sessions without reaching for AI")
-                    bullet("Keeping AI use to genuinely necessary moments")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
+                section("Going over your limit", bullets: [
+                    "One day over earns nothing, but costs nothing",
+                    "From the second day in a row, each day over takes off 2 points",
+                ])
+
+                section("Harder near the top", bullets: [
+                    "Above 85, each point takes 1.5 times as much",
+                    "Above 91, each point takes twice as much",
+                    "The highest score is 100",
+                ])
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("On your Profile")
                         .font(.headline)
                         .foregroundStyle(AppTheme.textPrimary)
-                    Text("Home and Profile show the same number: today\u{2019}s score. Profile also shows the change since yesterday and a line of your recent daily scores. The four measures under it cover the last 30 days:")
+                    Text("Home and Profile show the same score. Profile also shows the change since yesterday. The four measures under it cover the last 30 days:")
                         .font(.appCaption)
                         .foregroundStyle(AppTheme.textSecondary)
                     bullet("Reasoning \u{2014} your latest Reasoning Assessment score, and the change since the one before")
@@ -73,10 +62,6 @@ struct ThinkingScoreInfoView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardStyle()
-
-                Text("Each day\u{2019}s score starts fresh \u{2014} a rough day doesn\u{2019}t follow you into the next one.")
-                    .font(.appCaption)
-                    .foregroundStyle(AppTheme.textTertiary)
             }
             .padding(16)
         }
@@ -84,6 +69,17 @@ struct ThinkingScoreInfoView: View {
         .navigationTitle("Thinking Score")
         .navigationBarTitleDisplayMode(.inline)
         .backButtonToolbar(dismiss)
+    }
+
+    private func section(_ title: String, bullets: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(AppTheme.textPrimary)
+            ForEach(bullets, id: \.self) { bullet($0) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
     }
 
     private func bullet(_ text: String) -> some View {

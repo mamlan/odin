@@ -17,6 +17,8 @@ struct RootTabView: View {
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var router: TabRouter
     @EnvironmentObject private var contentService: ContentService
+    @EnvironmentObject private var followUpStore: FollowUpStore
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var reflectionSession: PendingReflectionSession?
@@ -63,11 +65,20 @@ struct RootTabView: View {
         } message: {
             Text("Odin couldn\u{2019}t set up the timer that closes them again, so they stay blocked. Check that Screen Time access is on, then try again.")
         }
-        .onAppear { checkForPendingReflection() }
+        .onAppear {
+            checkForPendingReflection()
+            scoreLog.recordBlocking(appBlockingService.isGuarding)
+        }
+        // The Thinking Score only counts days with blocking on, so note it whenever it changes.
+        .onChange(of: appBlockingService.isGuarding) { _, isGuarding in
+            scoreLog.recordBlocking(isGuarding)
+        }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
             // Puts the shield back if an access window or focus session ended while Odin was closed.
             appBlockingService.refreshShield()
+            scoreLog.recordBlocking(appBlockingService.isGuarding)
+            followUpStore.refresh()
             checkForPendingReflection()
             Task { await contentService.refreshIfNeeded() }
         }
@@ -87,21 +98,33 @@ struct RootTabView: View {
 
     private func handle(_ outcome: ThinkFirstReflectionView.Outcome?) {
         switch outcome {
-        case .continuedToApp(let bestGuess):
+        case .continuedToApp(let draft):
             guard FocusSessionActions.openAIAccess(usageStore: usageStore, appBlockingService: appBlockingService) else {
                 accessFailed = true
                 return
             }
             Analytics.track(.thinkFirstOutcome, ["outcome": "continued_to_app"])
-            activityStore.logThinkFirstCompleted(bestGuess: bestGuess)
+            activityStore.logThinkFirstCompleted(bestGuess: draft.guess)
             xpStore.award(5, reason: "Explained your thinking before asking AI")
-        case .resolvedWithoutAI(let bestGuess):
+            scheduleFollowUp(draft)
+        case .resolvedWithoutAI(let bestGuess, let skill):
             Analytics.track(.thinkFirstOutcome, ["outcome": "resolved_without_ai"])
-            activityStore.logThinkFirstResolvedWithoutAI(bestGuess: bestGuess, category: nil)
+            activityStore.logThinkFirstResolvedWithoutAI(bestGuess: bestGuess, category: skill)
             xpStore.award(15, reason: "Solved it without AI")
         case nil:
             break
         }
+    }
+}
+
+extension RootTabView {
+    // Asked as the AI apps close again, to close the loop on what they guessed.
+    private func scheduleFollowUp(_ draft: AIFollowUp.Draft) {
+        let closes = appBlockingService.accessWindowEnd
+            ?? Date().addingTimeInterval(TimeInterval(AIAccessGate.accessWindowMinutes * 60))
+        let followUp = AIFollowUp(dueAt: closes, draft: draft)
+        followUpStore.add(followUp)
+        Task { await FollowUpNotificationService.schedule(followUp) }
     }
 }
 
@@ -128,4 +151,6 @@ struct PendingReflectionSession: Identifiable {
         .environmentObject(TabRouter())
         .environmentObject(FocusScheduleStore())
         .environmentObject(ContentService())
+        .environmentObject(FollowUpStore())
+        .environmentObject(ScoreLogStore())
 }

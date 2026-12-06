@@ -5,6 +5,7 @@ import SwiftUI
 // card now instead of being the whole tab.
 struct DailyChallengeSolveView: View {
     @EnvironmentObject private var puzzleStore: PuzzleStore
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @EnvironmentObject private var xpStore: XPStore
     @Environment(\.dismiss) private var dismiss
 
@@ -204,6 +205,7 @@ struct DailyChallengeSolveView: View {
         if wasCorrect {
             answerFieldFocused = false
             if !wasAlreadySolved {
+                scoreLog.recordPuzzle()
                 xpStore.award(10, reason: "Solved the daily puzzle")
                 Analytics.track(.dailyChallengeSolved, ["wrong_attempts_before": wrongAttempts])
             }
@@ -215,6 +217,7 @@ struct DailyChallengeSolveView: View {
     NavigationStack {
         DailyChallengeSolveView()
             .environmentObject(PuzzleStore())
+            .environmentObject(ScoreLogStore())
             .environmentObject(XPStore())
     }
 }

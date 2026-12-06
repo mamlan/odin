@@ -92,7 +92,7 @@ struct OnboardingThinkFirstStep: View {
                 Text("Before AI, think.")
                     .scaledFont(size: 28, weight: .semibold)
                     .foregroundStyle(AppTheme.textPrimary)
-                Text("When you open an AI app, Think can ask you to write down what you already think before you get an answer.")
+                Text("When you open an AI app, Think can guide you through the problem first, with questions made for what you\u{2019}re working on.")
                     .scaledFont(size: 15)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

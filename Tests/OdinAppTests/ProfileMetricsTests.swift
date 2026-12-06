@@ -8,35 +8,24 @@ final class ProfileMetricsTests: XCTestCase {
         (0..<count).map(make)
     }
 
-    private func compute(_ days: [DayActivity], goal: Int = 30, latest: Double? = nil, previous: Double? = nil) -> ProfileMetrics {
-        ProfileMetrics.compute(days: days, goalMinutes: goal, latestAssessment: latest, previousAssessment: previous)
+    private func compute(_ days: [DayActivity], scores: [Int] = [], goal: Int = 30, latest: Double? = nil, previous: Double? = nil) -> ProfileMetrics {
+        ProfileMetrics.compute(days: days, scores: scores, goalMinutes: goal, latestAssessment: latest, previousAssessment: previous)
     }
 
-    func testNoHistoryHasOnlyTodaysScore() {
-        var expected = ProfileMetrics()
-        expected.thinkingScore = .init(value: 100, delta: nil)
-        XCTAssertEqual(compute(days { _ in quiet }), expected)
+    func testNoHistoryGivesNoNumbers() {
+        XCTAssertEqual(compute(days { _ in quiet }), ProfileMetrics())
     }
 
-    func testHeadlineIsTodaysScoreComparedWithYesterday() {
-        var history = days { _ in quiet }
-        history[0] = DayActivity(independentMinutes: 10, aiMinutes: 40)
-        history[1] = DayActivity(independentMinutes: 30)
-        let today = ThinkingScore.calculate(independentMinutes: 10, aiMinutes: 40)
-        let metrics = compute(history)
-        XCTAssertEqual(metrics.thinkingScore, .init(value: today, delta: today - 100))
-        XCTAssertEqual(metrics.trend, [100, Double(today)])
+    func testTheHeadlineIsTheLatestScoreComparedWithYesterday() {
+        let metrics = compute(days { _ in quiet }, scores: [70, 71, 73])
+        XCTAssertEqual(metrics.thinkingScore, .init(value: 73, delta: 2))
+        XCTAssertEqual(metrics.trend, [70, 71, 73])
     }
 
-    func testASingleDayHasAScoreButNoTrendOrComparison() {
-        var history = days { _ in quiet }
-        history[0] = DayActivity(independentMinutes: 30)
-        let metrics = compute(history)
-        XCTAssertEqual(metrics.thinkingScore.value, 100)
-        XCTAssertNil(metrics.thinkingScore.delta)
+    func testAFirstDayHasAScoreButNoTrendOrComparison() {
+        let metrics = compute(days { _ in quiet }, scores: [70])
+        XCTAssertEqual(metrics.thinkingScore, .init(value: 70, delta: nil))
         XCTAssertTrue(metrics.trend.isEmpty)
-        XCTAssertEqual(metrics.reflection.value, 0)
-        XCTAssertEqual(metrics.aiDependence.value, 0)
     }
 
     func testFocusAveragesOverAtLeastAWeek() {
@@ -66,10 +55,8 @@ final class ProfileMetricsTests: XCTestCase {
         XCTAssertEqual(compute(history).aiDependence.value, 30)
     }
 
-    func testTrendHasOnePointPerActiveDay() {
-        var history = days { _ in quiet }
-        for i in 0..<7 { history[i] = DayActivity(independentMinutes: 10) }
-        XCTAssertEqual(compute(history).trend.count, 7)
+    func testTheTrendCoversAtMostThirtyDays() {
+        XCTAssertEqual(compute(days { _ in quiet }, scores: Array(repeating: 70, count: 45)).trend.count, 30)
     }
 
     func testChangesCompareAgainstThePreviousThirtyDays() {

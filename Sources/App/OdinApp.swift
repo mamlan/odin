@@ -21,6 +21,8 @@ struct OdinApp: App {
     @StateObject private var reminderStore = ReminderStore()
     @StateObject private var contentService = ContentService()
     @StateObject private var readingProgress = ReadingProgress()
+    @StateObject private var followUpStore = FollowUpStore()
+    @StateObject private var scoreLogStore = ScoreLogStore()
 
     init() {
         Analytics.start()
@@ -49,6 +51,8 @@ struct OdinApp: App {
                 .environmentObject(reminderStore)
                 .environmentObject(contentService)
                 .environmentObject(readingProgress)
+                .environmentObject(followUpStore)
+                .environmentObject(scoreLogStore)
                 .preferredColorScheme(.dark)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 // Full rollout per the approved CloudKit plan — every store registers its
@@ -90,6 +94,9 @@ struct OdinApp: App {
 
                     cloudSyncService.register(puzzleStore, recordType: PuzzleStore.cloudRecordType)
                     puzzleStore.cloudSync = cloudSyncService
+
+                    cloudSyncService.register(scoreLogStore, recordType: ScoreLogStore.cloudRecordType)
+                    scoreLogStore.cloudSync = cloudSyncService
 
                     cloudSyncService.start()
                     await reminderStore.rescheduleAll()

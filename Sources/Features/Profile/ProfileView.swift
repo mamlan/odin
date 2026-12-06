@@ -8,6 +8,7 @@ struct ProfileView: View {
     @EnvironmentObject private var journalStore: JournalStore
     @EnvironmentObject private var profile: UserProfileStore
     @EnvironmentObject private var assessmentStore: AssessmentStore
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @EnvironmentObject private var router: TabRouter
 
     @State private var showingScoreDetails = false
@@ -25,6 +26,8 @@ struct ProfileView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     titleBar
+                        // Leaves the artwork behind showing between the title and the name.
+                        .padding(.bottom, 135)
                     VStack(spacing: 14) {
                         identityRow
                         ProfileScoreCard(
@@ -72,6 +75,7 @@ struct ProfileView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
+                .background(alignment: .top) { creationBackdrop }
             }
             .screenBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -94,6 +98,39 @@ struct ProfileView: View {
     }
 
     // MARK: Header
+
+    // The Creation of Adam behind the top of the screen, reaching up under the status bar. The
+    // picture has no sky of its own, so a warm glow behind the hands stands in for it. The whole
+    // thing is dimmed so the title and name stay readable, and fades out behind the name.
+    private var creationBackdrop: some View {
+        // Taller than any iPhone's status bar area, so the glow always reaches the top edge.
+        let statusBarReach: CGFloat = 62
+        return ZStack(alignment: .top) {
+            RadialGradient(
+                colors: [Color(red: 0.76, green: 0.65, blue: 0.48), Color(red: 0.16, green: 0.15, blue: 0.12)],
+                center: UnitPoint(x: 0.54, y: 0.52),
+                startRadius: 10,
+                endRadius: 250
+            )
+            Image("ProfileCreation")
+                .resizable()
+                .scaledToFit()
+                .scaleEffect(1.04, anchor: .topLeading)
+                .padding(.top, statusBarReach)
+        }
+        .frame(height: 380)
+        .clipped()
+        .opacity(0.54)
+        .mask(
+            LinearGradient(
+                stops: [.init(color: .black, location: 0.62), .init(color: .clear, location: 1)],
+                startPoint: .top, endPoint: .bottom
+            )
+        )
+        .offset(y: -statusBarReach)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 
     private var titleBar: some View {
         HStack {
@@ -212,6 +249,7 @@ struct ProfileView: View {
         let ranked = assessmentStore.results.sorted { $0.date > $1.date }
         return ProfileMetrics.compute(
             days: days,
+            scores: ThinkingScoreHistory.current(journalStore: journalStore, usageStore: usageStore, scoreLog: scoreLog).scores,
             goalMinutes: profile.dailyThinkingGoalMinutes,
             latestAssessment: ranked.first?.composite,
             previousAssessment: ranked.dropFirst().first?.composite
@@ -227,6 +265,7 @@ struct ProfileView: View {
         .environmentObject(JournalStore())
         .environmentObject(XPStore())
         .environmentObject(AssessmentStore())
+        .environmentObject(ScoreLogStore())
         .environmentObject(TabRouter())
         .environmentObject(UserProfileStore())
         .environmentObject(FocusScheduleStore())

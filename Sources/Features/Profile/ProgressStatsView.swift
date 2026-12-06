@@ -10,6 +10,8 @@ struct ProgressStatsView: View {
     @EnvironmentObject private var activityStore: ActivityStore
     @EnvironmentObject private var focusSessionStore: FocusSessionStore
     @EnvironmentObject private var xpStore: XPStore
+    @EnvironmentObject private var journalStore: JournalStore
+    @EnvironmentObject private var scoreLog: ScoreLogStore
     @Environment(\.dismiss) private var dismiss
 
     private enum Section: String, CaseIterable { case overview = "Overview", aiUsage = "AI Usage" }
@@ -170,19 +172,17 @@ struct ProgressStatsView: View {
     }
 
     private var dailyScoreChart: some View {
+        let history = ThinkingScoreHistory.current(journalStore: journalStore, usageStore: usageStore, scoreLog: scoreLog)
         let points: [(day: String, score: Int)] = (0..<7).reversed().map { offset in
             let date = Calendar.current.date(byAdding: .day, value: -offset, to: Date()) ?? Date()
-            let dayKey = UsageStore.dayKey(for: date)
-            let ai = usageStore.aiMinutes(forDay: dayKey)
-            let independent = focusSessionStore.totalFocusMinutes(forLastDays: 1, offsetDays: offset)
-            let score = ThinkingScore.calculate(independentMinutes: independent, aiMinutes: ai)
+            let score = history.score(daysAgo: offset)
             let formatter = DateFormatter()
             formatter.dateFormat = "E"
             return (formatter.string(from: date), score)
         }
 
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Daily Thinking Score")
+            Text("Thinking Score this week")
                 .font(.headline)
                 .foregroundStyle(AppTheme.textPrimary)
 
@@ -308,5 +308,7 @@ private struct AIUsageSection: View {
             .environmentObject(ActivityStore())
             .environmentObject(FocusSessionStore())
             .environmentObject(XPStore())
+            .environmentObject(JournalStore())
+            .environmentObject(ScoreLogStore())
     }
 }

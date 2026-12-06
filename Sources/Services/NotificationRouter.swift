@@ -14,6 +14,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
 
     @MainActor private weak var router: TabRouter?
     @MainActor private var pending: ReminderKind?
+    @MainActor private var pendingFollowUp = false
 
     @MainActor
     func attach(_ router: TabRouter) {
@@ -22,6 +23,20 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
             self.pending = nil
             deliver(pending)
         }
+        if pendingFollowUp {
+            pendingFollowUp = false
+            deliverFollowUp()
+        }
+    }
+
+    @MainActor
+    private func deliverFollowUp() {
+        guard let router else {
+            pendingFollowUp = true
+            return
+        }
+        router.selectedTab = .home
+        router.pendingFollowUp = true
     }
 
     @MainActor
@@ -40,6 +55,10 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if response.notification.request.content.userInfo[FollowUpNotificationService.userInfoKey] != nil {
+            await MainActor.run { deliverFollowUp() }
+            return
+        }
         guard let raw = response.notification.request.content.userInfo["reminderKind"] as? String,
               let kind = ReminderKind(rawValue: raw) else { return }
         await MainActor.run { deliver(kind) }

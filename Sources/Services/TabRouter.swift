@@ -15,6 +15,8 @@ final class TabRouter: ObservableObject {
     @Published var pendingThinkDestination: ThinkDestination?
     // Set by the weekly assessment reminder; ProfileView opens the assessment and clears it.
     @Published var pendingAssessment = false
+    // Set by the "How did it go?" notification; HomeView opens the question and clears it.
+    @Published var pendingFollowUp = false
     @Published var dismissToken = UUID()
 
     func returnHome() {

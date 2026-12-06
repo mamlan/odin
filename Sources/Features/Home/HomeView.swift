@@ -13,6 +13,9 @@ struct HomeView: View {
     @EnvironmentObject private var appBlockingService: AppBlockingService
     @EnvironmentObject private var router: TabRouter
     @EnvironmentObject private var assessmentStore: AssessmentStore
+    @EnvironmentObject private var followUpStore: FollowUpStore
+    @EnvironmentObject private var scoreLog: ScoreLogStore
+    @State private var presentedFollowUp: AIFollowUp?
     @State private var showingAssessmentIntro = false
     @State private var presentedReviewItem: ReviewItem?
 
@@ -24,25 +27,30 @@ struct HomeView: View {
         usageStore.remaining <= 0
     }
 
-    // AI minutes are UsageStore's existing message-to-minutes estimate; independent minutes are
-    // real logged focus-session time — no credit for manual-work *counts* here, since those don't
-    // carry a real duration to add in honestly. See ThinkingScore for the smoothed formula.
-    private var aiMinutesToday: Int { usageStore.aiMinutes(forDay: UsageStore.dayKey(for: Date())) }
-    private var independentMinutesToday: Int { focusSessionStore.totalFocusMinutes(forLastDays: 1) }
-
-    private var thinkingScore: Int {
-        ThinkingScore.calculate(independentMinutes: independentMinutesToday, aiMinutes: aiMinutesToday)
+    private var scoreHistory: ThinkingScoreHistory {
+        ThinkingScoreHistory.current(journalStore: journalStore, usageStore: usageStore, scoreLog: scoreLog)
     }
 
-    private var thinkingScoreSubtitle: String {
-        if aiMinutesToday == 0 {
-            return independentMinutesToday > 0
-                ? "You haven't reached for AI yet today."
-                : "Nothing logged yet today."
+    // Says what today is doing to the score, and what would change that.
+    private func scoreSubtitle(_ history: ThinkingScoreHistory) -> String {
+        let today = history.today
+        if today.isOverLimit {
+            return history.wasOverYesterday
+                ? "Over your limit of \(today.limit) AI openings two days running, so your score dropped."
+                : "Over today\u{2019}s limit of \(today.limit) AI openings. Going over again tomorrow would cost 2 points."
         }
-        return thinkingScore >= 50
-            ? "You're giving yourself more time to think before reaching for AI."
-            : "AI did more of today's thinking than you did — a focus session can shift that."
+        if !today.blocking {
+            return "Turn on AI blocking so today can count. Open Profile, then Account, then AI Apps."
+        }
+        if !today.journaled {
+            return "Journal today and stay within \(today.limit) AI openings to raise your score."
+        }
+        switch (today.solvedPuzzle, today.readPassage) {
+        case (true, true): return "Today counts, with both boosts."
+        case (true, false): return "Today counts. A reading passage adds one more boost."
+        case (false, true): return "Today counts. A puzzle adds one more boost."
+        case (false, false): return "Today counts. A puzzle or a reading passage adds a boost."
+        }
     }
 
     var body: some View {
@@ -70,6 +78,10 @@ struct HomeView: View {
                     focusBanner(session)
                 }
 
+                if let followUp = followUpStore.due {
+                    followUpCard(followUp)
+                }
+
                 DailyQuestsCard(quests: dailyQuestStore.todaysQuests, isComplete: dailyQuestStore.isPaid)
 
                 // Due once a week (see AssessmentSchedule) — until it's taken, it stays here.
@@ -84,12 +96,17 @@ struct HomeView: View {
                 ContributionCalendarView()
             }
             .padding(16)
+            .background(alignment: .topLeading) { thinkerBackdrop }
         }
         .screenBackground()
         .sheet(isPresented: $showingAssessmentIntro) { AssessmentIntroView() }
         .sheet(item: $presentedReviewItem) { ReviewSheet(item: $0) }
+        .sheet(item: $presentedFollowUp) { FollowUpSheet(followUp: $0) }
+        .onChange(of: router.pendingFollowUp) { _, _ in openPendingFollowUp() }
         .onChange(of: router.dismissToken) { _, _ in showingAssessmentIntro = false }
         .onAppear {
+            followUpStore.refresh()
+            openPendingFollowUp()
             usageStore.refreshForNewDayIfNeeded()
             dailyQuestStore.checkForCompletions(
                 usageStore: usageStore,
@@ -100,6 +117,68 @@ struct HomeView: View {
                 xpStore: xpStore
             )
         }
+    }
+
+    // The Thinker behind the greeting and score ring, scrolling with them. Drawn larger than the
+    // screen from its top-left corner, so the head sits beside the greeting and the figure fills
+    // the area down to the first card, where it fades out. "Lighten" lets the picture's black
+    // backdrop disappear into the screen's own colour.
+    private var thinkerBackdrop: some View {
+        Image("HomeThinker")
+            .resizable()
+            .scaledToFit()
+            .mask(
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.65), .init(color: .clear, location: 1)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            )
+            .scaleEffect(1.42, anchor: .topLeading)
+            .offset(y: -4)
+            .opacity(0.5)
+            .blendMode(.lighten)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    // A tapped "How did it go?" notification lands here.
+    private func openPendingFollowUp() {
+        guard router.pendingFollowUp else { return }
+        router.pendingFollowUp = false
+        followUpStore.refresh()
+        presentedFollowUp = followUpStore.due
+    }
+
+    private func followUpCard(_ followUp: AIFollowUp) -> some View {
+        Button {
+            presentedFollowUp = followUp
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(AppTheme.accentGreen)
+                    .frame(width: 30)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("How did it go?")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text("\(followUp.task): was your guess right, and what did you learn?")
+                        .font(.appCaption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle(greenTinted: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private var header: some View {
@@ -134,7 +213,9 @@ struct HomeView: View {
     }
 
     private var heroRingSection: some View {
-        VStack(spacing: 16) {
+        let history = scoreHistory
+        let thinkingScore = history.current
+        return VStack(spacing: 16) {
             ZStack {
                 ProgressRing(progress: Double(thinkingScore) / 100, lineWidth: 16)
                     .frame(width: 196, height: 196)
@@ -149,7 +230,7 @@ struct HomeView: View {
                 }
             }
 
-            Text(thinkingScoreSubtitle)
+            Text(scoreSubtitle(history))
                 .font(.appCaption)
                 .foregroundStyle(AppTheme.textTertiary)
                 .multilineTextAlignment(.center)
@@ -378,4 +459,6 @@ struct HomeView: View {
         .environmentObject(AppBlockingService())
         .environmentObject(AssessmentStore())
         .environmentObject(TabRouter())
+        .environmentObject(FollowUpStore())
+        .environmentObject(ScoreLogStore())
 }
